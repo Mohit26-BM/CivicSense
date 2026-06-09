@@ -1,0 +1,155 @@
+import { useEffect, useState } from "react";
+import api from "../../services/api";
+
+const STATUS_STYLES = {
+  pending:      "bg-yellow-50 text-yellow-700 border-yellow-200",
+  acknowledged: "bg-blue-50 text-blue-700 border-blue-200",
+  resolved:     "bg-green-50 text-green-700 border-green-200",
+};
+
+const CATEGORIES = ["pothole", "waste_dumping", "broken_infrastructure", "waterlogging", "road_infrastructure", "other"];
+const STATUSES = ["pending", "acknowledged", "resolved"];
+
+export default function Reports() {
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [updating, setUpdating] = useState(null);
+
+  const fetchReports = () => {
+    setLoading(true);
+    const params = {};
+    if (statusFilter) params.status = statusFilter;
+    if (categoryFilter) params.category = categoryFilter;
+    api.get("/admin/reports", { params })
+      .then((r) => setReports(r.data))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { fetchReports(); }, [statusFilter, categoryFilter]);
+
+  const updateStatus = async (id, status) => {
+    setUpdating(id);
+    await api.patch(`/admin/reports/${id}/status`, { status });
+    setReports((prev) => prev.map((r) => r.id === id ? { ...r, status } : r));
+    setUpdating(null);
+  };
+
+  const filtered = reports.filter((r) =>
+    !search ||
+    r.username?.toLowerCase().includes(search.toLowerCase()) ||
+    r.city?.toLowerCase().includes(search.toLowerCase()) ||
+    String(r.id).includes(search)
+  );
+
+  return (
+    <div className="p-8 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Reports</h1>
+        <p className="text-sm text-gray-500 mt-1">{filtered.length} reports shown</p>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-3">
+        <input
+          type="text"
+          placeholder="Search by user, city, or ID..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-primary-500"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="">All Statuses</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="">All Categories</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
+        </select>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-100 bg-gray-50 text-left">
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">ID</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Image</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Category</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Confidence</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">User</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">City</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {loading ? (
+                [...Array(6)].map((_, i) => (
+                  <tr key={i}>
+                    {[...Array(9)].map((_, j) => (
+                      <td key={j} className="px-4 py-3">
+                        <div className="h-3 bg-gray-100 rounded animate-pulse" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-gray-400">No reports found</td>
+                </tr>
+              ) : (
+                filtered.map((r) => (
+                  <tr key={r.id} className="hover:bg-gray-50 transition">
+                    <td className="px-4 py-3 text-gray-400 text-xs">#{r.id}</td>
+                    <td className="px-4 py-3">
+                      <img src={r.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" />
+                    </td>
+                    <td className="px-4 py-3 font-medium text-gray-800 capitalize">{r.category.replace(/_/g, " ")}</td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs font-semibold ${r.confidence < 0.6 ? "text-red-500" : "text-gray-700"}`}>
+                        {r.confidence ? `${(r.confidence * 100).toFixed(1)}%` : "—"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{r.username}</td>
+                    <td className="px-4 py-3 text-gray-500">{r.city ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs px-2 py-1 rounded border font-medium ${STATUS_STYLES[r.status] ?? ""}`}>
+                        {r.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
+                      {new Date(r.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={r.status}
+                        disabled={updating === r.id}
+                        onChange={(e) => updateStatus(r.id, e.target.value)}
+                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:opacity-50"
+                      >
+                        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
