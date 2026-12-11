@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getLesson, submitQuiz } from "../services/api";
@@ -49,10 +50,9 @@ export default function Lesson() {
 
   return (
     <div className="pb-24">
-      <div className="bg-white border-b border-gray-100 px-4 py-4">
-        <Link to="/learn" className="text-xs text-primary-700 font-medium">Back to Learn</Link>
-        <h2 className="text-base font-bold text-gray-900 mt-1">{lesson.title}</h2>
-      </div>
+      <PageHeader title={lesson.title}>
+        <Link to="/learn" className="text-sm font-semibold underline">Back</Link>
+      </PageHeader>
 
       <div className="p-4 space-y-4">
         <ul className="card p-4 pl-8 list-disc space-y-2 text-sm text-gray-700">

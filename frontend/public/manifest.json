@@ -4,8 +4,8 @@
   "description": "Report and track civic issues in your city",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#16a34a",
+  "background_color": "#f5f1e6",
+  "theme_color": "#16181b",
   "orientation": "portrait",
   "icons": [
     {

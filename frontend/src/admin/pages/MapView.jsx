@@ -47,7 +47,7 @@ export default function MapView() {
       </div>
 
       {/* Map */}
-      <div className="flex-1 min-h-0 rounded-xl overflow-hidden border border-gray-200 shadow-sm" style={{ height: "calc(100vh - 280px)" }}>
+      <div className="flex-1 min-h-0 rounded-lg overflow-hidden border-2 border-ink shadow-sign" style={{ height: "calc(100vh - 280px)" }}>
         {loading ? (
           <div className="h-full bg-gray-100 animate-pulse flex items-center justify-center">
             <p className="text-sm text-gray-400">Loading map...</p>

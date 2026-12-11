@@ -1,11 +1,14 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { getLeaderboard } from "../services/api";
 
 function RankBadge({ rank }) {
-  if (rank === 1) return <span className="w-7 h-7 rounded-full bg-yellow-400 text-white text-xs font-bold flex items-center justify-center">1</span>;
-  if (rank === 2) return <span className="w-7 h-7 rounded-full bg-gray-300 text-white text-xs font-bold flex items-center justify-center">2</span>;
-  if (rank === 3) return <span className="w-7 h-7 rounded-full bg-orange-300 text-white text-xs font-bold flex items-center justify-center">3</span>;
-  return <span className="w-7 h-7 rounded-full bg-gray-100 text-gray-500 text-xs font-bold flex items-center justify-center">{rank}</span>;
+  const colours = { 1: "bg-signal", 2: "bg-gray-300", 3: "bg-orange-300" };
+  return (
+    <span className={`w-9 h-9 rounded-full border-2 border-ink font-display text-lg font-extrabold flex items-center justify-center ${colours[rank] ?? "bg-white"}`}>
+      {rank}
+    </span>
+  );
 }
 
 export default function Leaderboard() {
@@ -20,10 +23,7 @@ export default function Leaderboard() {
 
   return (
     <div className="pb-24">
-      <div className="bg-white border-b border-gray-100 px-4 py-4">
-        <h2 className="text-base font-bold text-gray-900">Leaderboard</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Top contributors</p>
-      </div>
+      <PageHeader title="Leaderboard" subtitle="Top contributors" />
 
       <div className="p-4">
         {loading ? (
@@ -47,18 +47,18 @@ export default function Leaderboard() {
             <p className="text-sm text-gray-400">No data yet. Be the first to report.</p>
           </div>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {entries.map((e) => (
-              <li key={e.rank} className="card px-4 py-3 flex items-center gap-3">
+              <li key={e.rank} className={`card px-4 py-3 flex items-center gap-3 ${e.rank === 1 ? "!bg-signal/30 py-5" : ""}`}>
                 <RankBadge rank={e.rank} />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-gray-900 truncate">{e.username}</p>
                   <p className="text-xs text-gray-400 truncate">
-                    {e.ward ?? e.city ?? "Unknown location"} &middot; {e.report_count} report{e.report_count !== 1 ? "s" : ""}
+                    {e.ward || e.city || "Unknown location"} &middot; {e.report_count} report{e.report_count !== 1 ? "s" : ""}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-bold text-sm text-primary-600">{e.points}</p>
+                  <p className="font-display font-extrabold text-2xl leading-none">{e.points}</p>
                   <p className="text-xs text-gray-400">pts</p>
                 </div>
               </li>

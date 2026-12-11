@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyReports, markResolutionsSeen } from "../services/api";
@@ -5,9 +6,9 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 const STATUS_COLORS = {
-  pending:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  acknowledged: "bg-blue-50 text-blue-700 border-blue-200",
-  resolved:  "bg-green-50 text-green-700 border-green-200",
+  pending:   "bg-yellow-50 text-yellow-800 border-yellow-600",
+  acknowledged: "bg-blue-50 text-blue-700 border-blue-600",
+  resolved:  "bg-green-50 text-green-700 border-green-700",
 };
 
 export default function Profile() {
@@ -34,34 +35,17 @@ export default function Profile() {
 
   return (
     <div className="pb-24">
-      {/* Profile header */}
-      <div className="bg-primary-600 px-4 pt-8 pb-6">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center">
-            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-white font-bold text-base">{user?.username}</p>
-            <p className="text-primary-100 text-sm">{reports.length} reports submitted</p>
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="bg-white/10 rounded-xl px-4 py-3">
-            <p className="text-primary-100 text-xs">Total Points</p>
-            <p className="text-white text-2xl font-extrabold mt-0.5">{totalPoints}</p>
-          </div>
-          <div className="bg-white/10 rounded-xl px-4 py-3">
-            <p className="text-primary-100 text-xs">Reports</p>
-            <p className="text-white text-2xl font-extrabold mt-0.5">{reports.length}</p>
-          </div>
+      <PageHeader title={user?.username} subtitle={`${reports.length} reports submitted`} />
+      <div className="px-4 pt-4">
+        {/* Points shown like a number plate */}
+        <div className="bg-signal border-2 border-ink rounded-lg shadow-sign px-4 py-3 flex items-center justify-between">
+          <span className="font-display uppercase tracking-widest font-bold">Points</span>
+          <span className="font-display text-5xl font-extrabold leading-none tabular-nums">{String(totalPoints).padStart(4, "0")}</span>
         </div>
       </div>
 
       <div className="p-4 space-y-4">
-        <h3 className="font-semibold text-sm text-gray-700">Your Reports</h3>
+        <h2 className="section-title">Your reports</h2>
 
         {loading ? (
           <div className="space-y-3">
@@ -95,7 +79,7 @@ export default function Profile() {
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5 truncate">{r.address ?? "No address"}</p>
                   <div className="flex items-center gap-2 mt-1.5">
-                    <span className={`text-xs px-2 py-0.5 rounded border font-medium ${STATUS_COLORS[r.status] ?? "bg-gray-50 text-gray-600 border-gray-200"}`}>
+                    <span className={`stamp ${STATUS_COLORS[r.status] ?? "bg-gray-50 text-gray-600 border-gray-400"}`}>
                       {r.status}
                     </span>
                     {r.points_awarded > 0 && (
@@ -126,7 +110,7 @@ export default function Profile() {
 
         <button
           onClick={() => { toast("Signed out", "info"); logout(); }}
-          className="w-full border border-gray-200 text-gray-600 py-3 rounded-lg text-sm font-semibold hover:bg-gray-50 transition"
+          className="w-full border-2 border-ink bg-white py-3 rounded-md font-display uppercase tracking-wider font-bold"
         >
           Sign Out
         </button>

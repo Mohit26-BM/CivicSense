@@ -60,49 +60,42 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Hero */}
-      <div className="bg-primary-600 px-6 pt-16 pb-12">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-8 h-8 bg-white rounded-md flex items-center justify-center">
-            <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
-          <span className="text-white font-bold text-lg tracking-tight">CivicSense</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-white leading-tight">
-          Report civic issues.<br />Earn points. Drive change.
+    <div className="min-h-screen flex flex-col bg-paper">
+      <div className="bg-ink text-white px-6 pt-12 pb-8">
+        <p className="font-display uppercase tracking-[0.3em] text-sm text-white/70">CivicSense</p>
+        <h1 className="mt-3 text-5xl font-extrabold leading-[0.95]">
+          Spot it.<br />Report it.<br /><span className="text-signal">See it fixed.</span>
         </h1>
-        <p className="text-primary-100 mt-2 text-sm">AI-powered issue reporting for smarter cities.</p>
+        <div className="lane h-1.5 mt-6" aria-hidden="true" />
+        <p className="mt-4 text-sm text-white/80">Photograph a civic problem and earn points for your city.</p>
       </div>
+      <div className="hazard h-3" aria-hidden="true" />
 
       {/* Form */}
       <div className="flex-1 px-6 py-8">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">
-          {mode === "login" ? "Sign in to your account" : "Create an account"}
+        <h2 className="section-title mb-5">
+          {mode === "login" ? "Sign in" : "Create an account"}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "register" && (
             <>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Username</label>
+                <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Username</label>
                 <input className="input" placeholder="e.g. mohit_b" value={form.username} onChange={set("username")} minLength={3} maxLength={30} pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dot, dash or underscore" required />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">City</label>
+                <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">City</label>
                 <input className="input" placeholder="e.g. Delhi" value={form.city} onChange={set("city")} />
               </div>
             </>
           )}
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Email</label>
+            <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Email</label>
             <input className="input" type="email" placeholder="you@example.com" value={form.email} onChange={set("email")} required />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Password</label>
+            <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Password</label>
             <input className="input" type="password" placeholder="••••••••" value={form.password} onChange={set("password")} minLength={mode === "register" ? 8 : undefined} required />
             {mode === "register" && <PasswordStrength password={form.password} />}
           </div>

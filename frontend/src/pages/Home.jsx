@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getReports } from "../services/api";
@@ -12,16 +13,12 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen">
-      <header className="bg-primary-600 text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold">CivicSense</h1>
-          <p className="text-xs opacity-80">{reports.length} issues reported</p>
-        </div>
-        <Link to="/ar/nearby" className="text-sm font-semibold bg-white text-primary-700 rounded-lg px-3 py-2">
+      <PageHeader title="CivicSense" subtitle={`${reports.length} issues reported`}>
+        <Link to="/ar/nearby" className="block bg-signal text-ink border-2 border-ink rounded-md px-3 py-2 font-display font-bold uppercase tracking-wider shadow-sign-sm">
           Look around
         </Link>
-      </header>
-      <div className="flex-1">
+      </PageHeader>
+      <div className="flex-1 m-2 mb-[4.5rem] rounded-lg border-2 border-ink overflow-hidden">
         <IssueMap reports={reports} />
       </div>
     </div>

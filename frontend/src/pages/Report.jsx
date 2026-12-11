@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { classifyImage, submitReport } from "../services/api";
@@ -87,17 +88,13 @@ export default function Report() {
 
   return (
     <div className="pb-24">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-4 py-4">
-        <h2 className="text-base font-bold text-gray-900">Report an Issue</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Upload a photo — AI will classify it automatically</p>
-      </div>
+      <PageHeader title="Report an issue" subtitle="One clear photo. The app suggests what it is." />
 
       <div className="p-4 space-y-4">
         {/* Image picker */}
         <div
           onClick={() => fileInputRef.current.click()}
-          className="border-2 border-dashed border-gray-200 rounded-xl h-52 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-gray-50 hover:bg-gray-100 transition"
+          className="relative border-4 border-dashed border-ink/40 rounded-lg h-56 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-white hover:bg-signal/10 transition"
         >
           {preview ? (
             <img src={preview} alt="preview" className="w-full h-full object-cover" />
@@ -107,7 +104,7 @@ export default function Report() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <p className="text-sm font-medium">Tap to take or upload a photo</p>
+              <p className="text-sm font-medium">Tap to take a photo</p>
               <p className="text-xs">JPG, PNG supported</p>
             </div>
           )}
@@ -144,7 +141,7 @@ export default function Report() {
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Description <span className="text-gray-400">(optional)</span></label>
+          <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Description <span className="text-gray-400">(optional)</span></label>
           <textarea
             className="input resize-none"
             rows={3}
@@ -168,7 +165,7 @@ export default function Report() {
         </div>
 
         {/* Points note */}
-        <div className="bg-primary-50 rounded-lg px-4 py-2 flex items-center gap-2">
+        <div className="bg-signal/25 border-2 border-ink rounded-md px-4 py-2 flex items-center gap-2">
           <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>

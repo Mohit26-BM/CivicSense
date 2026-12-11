@@ -44,8 +44,8 @@ function BookIcon({ className }) {
 
 const tabs = [
   { to: "/", label: "Map", Icon: MapIcon },
-  { to: "/report", label: "Report", Icon: CameraIcon },
   { to: "/learn", label: "Learn", Icon: BookIcon },
+  { to: "/report", label: "Report", Icon: CameraIcon, main: true },
   { to: "/leaderboard", label: "Ranks", Icon: TrophyIcon },
   { to: "/profile", label: "Profile", Icon: UserIcon },
 ];
@@ -55,34 +55,36 @@ export default function BottomNav() {
   const fixed = user?.new_resolutions ?? 0;
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 flex z-50">
-      {tabs.map(({ to, label, Icon }) => (
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-ink flex z-50 border-t-4 border-signal">
+      {tabs.map(({ to, label, Icon, main }) => (
         <NavLink
           key={to}
           to={to}
           end={to === "/"}
           className={({ isActive }) =>
-            `flex-1 flex flex-col items-center py-3 text-xs gap-1 transition ${
-              isActive ? "text-primary-600" : "text-gray-400 hover:text-gray-600"
+            `flex-1 flex flex-col items-center py-2 gap-1 font-display uppercase tracking-wider text-xs font-semibold transition ${
+              isActive ? "text-signal" : "text-white/60 hover:text-white"
             }`
           }
         >
-          {({ isActive }) => (
-            <>
-              <span className="relative">
-                <Icon className="w-5 h-5" />
-                {to === "/profile" && fixed > 0 && (
-                  <span
-                    aria-label={`${fixed} of your reports fixed`}
-                    className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center"
-                  >
-                    {fixed}
-                  </span>
-                )}
+          <span
+            className={
+              main
+                ? "relative -mt-7 w-14 h-14 rounded-full bg-signal text-ink border-4 border-ink flex items-center justify-center"
+                : "relative"
+            }
+          >
+            <Icon className={main ? "w-7 h-7" : "w-6 h-6"} />
+            {to === "/profile" && fixed > 0 && (
+              <span
+                aria-label={`${fixed} of your reports fixed`}
+                className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center"
+              >
+                {fixed}
               </span>
-              <span className={isActive ? "font-semibold" : ""}>{label}</span>
-            </>
-          )}
+            )}
+          </span>
+          <span>{label}</span>
         </NavLink>
       ))}
     </nav>

@@ -14,10 +14,13 @@ L.Icon.Default.mergeOptions({
 });
 
 function categoryIcon(category) {
+  // A teardrop map pin in the category's colour.
   return L.divIcon({
-    html: `<div style="background:${color(category)};width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.4)"></div>`,
+    html: `<div style="width:22px;height:22px;background:${color(category)};border:2px solid #16181b;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:1px 2px 0 rgba(0,0,0,.35)"><div style="width:6px;height:6px;margin:6px;border-radius:50%;background:#fff"></div></div>`,
     className: "",
-    iconSize: [14, 14],
+    iconSize: [22, 22],
+    iconAnchor: [11, 26],
+    popupAnchor: [0, -24],
   });
 }
 

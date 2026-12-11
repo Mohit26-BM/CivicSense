@@ -46,7 +46,7 @@ function AppRoutes() {
       <Route
         path="/*"
         element={
-          <div className="max-w-md mx-auto min-h-screen bg-gray-50 relative">
+          <div className="max-w-md mx-auto min-h-screen bg-paper relative">
             <Routes>
               <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
               <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />

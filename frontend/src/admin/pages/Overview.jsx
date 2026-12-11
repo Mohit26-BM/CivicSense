@@ -6,11 +6,11 @@ import {
 import api from "../../services/api";
 import { color } from "../../constants";
 
-const STATUS_COLORS = ["#16a34a", "#eab308", "#6b7280"];
+const STATUS_COLORS = { pending: "#e0a800", acknowledged: "#1f5fbf", resolved: "#0b6b45" };
 
 function StatCard({ label, value, sub, color = "text-gray-900" }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-5">
+    <div className="card px-6 py-5">
       <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</p>
       <p className={`text-3xl font-extrabold mt-1 ${color}`}>{value}</p>
       {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
@@ -65,7 +65,7 @@ export default function Overview() {
       {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Bar — by category */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div className="lg:col-span-2 card p-6">
           <p className="text-sm font-semibold text-gray-700 mb-4">Reports by Category</p>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={categoryData} barSize={32}>
@@ -83,7 +83,7 @@ export default function Overview() {
         </div>
 
         {/* Pie — by status */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div className="card p-6">
           <p className="text-sm font-semibold text-gray-700 mb-4">Status Breakdown</p>
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
@@ -94,21 +94,20 @@ export default function Overview() {
                 cx="50%"
                 cy="50%"
                 outerRadius={70}
-                label={({ status, percent }) => `${status} ${(percent * 100).toFixed(0)}%`}
-                labelLine={false}
               >
                 {by_status.map((_, i) => (
-                  <Cell key={i} fill={STATUS_COLORS[i % STATUS_COLORS.length]} />
+                  <Cell key={i} fill={STATUS_COLORS[by_status[i].status] ?? "#6b7280"} />
                 ))}
               </Pie>
-              <Legend iconType="circle" iconSize={8} />
+              <Tooltip />
+              <Legend iconType="circle" iconSize={8} formatter={(status) => `${status}: ${by_status.find((s) => s.status === status)?.count ?? 0}`} />
             </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Line — daily */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <div className="card p-6">
         <p className="text-sm font-semibold text-gray-700 mb-4">Daily Report Volume</p>
         <ResponsiveContainer width="100%" height={200}>
           <LineChart data={daily}>

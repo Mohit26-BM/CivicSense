@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getProgress } from "../services/api";
@@ -15,17 +16,14 @@ export default function Learn() {
 
   return (
     <div className="pb-24">
-      <div className="bg-white border-b border-gray-100 px-4 py-4">
-        <h2 className="text-base font-bold text-gray-900">Learn</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Lessons, weekly challenges and badges</p>
-      </div>
+      <PageHeader title="Learn" subtitle="Lessons, weekly challenges and badges" />
 
       {!data ? (
         <p className="p-4 text-sm text-gray-400">Loading...</p>
       ) : (
         <div className="p-4 space-y-6">
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-700">This week</h3>
+            <h2 className="section-title">This week</h2>
             {data.challenges.map((c) => (
               <div key={c.id} className="card px-4 py-3">
                 <div className="flex justify-between text-sm">
@@ -34,20 +32,20 @@ export default function Learn() {
                     {c.done ? "Done" : `${c.progress} of ${c.target}`} · +{c.bonus}
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 rounded-full bg-gray-100">
-                  <div className="h-full rounded-full bg-primary-500" style={{ width: `${(c.progress / c.target) * 100}%` }} />
+                <div className="mt-2 h-3 border-2 border-ink bg-white">
+                  <div className="h-full hazard" style={{ width: `${(c.progress / c.target) * 100}%` }} />
                 </div>
               </div>
             ))}
           </section>
 
-          <Link to="/ar/sort" className="block rounded-xl bg-primary-600 text-white px-4 py-3">
-            <p className="text-sm font-bold">Practise: sort the waste in AR</p>
-            <p className="text-xs text-primary-100 mt-0.5">Place three bins on your floor and fill them</p>
+          <Link to="/ar/sort" className="block rounded-lg bg-ink text-white px-4 py-3 border-2 border-ink shadow-[3px_3px_0_0_#ffc400]">
+            <p className="font-display uppercase tracking-wide text-lg font-bold text-signal">Practise: sort the waste in AR</p>
+            <p className="text-xs text-white/80 mt-0.5">Place three bins on your floor and fill them</p>
           </Link>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-700">Lessons</h3>
+            <h2 className="section-title">Lessons</h2>
             {data.lessons.map((lesson) => (
               <Link key={lesson.id} to={`/learn/${lesson.id}`} className="card px-4 py-3 flex items-center gap-3">
                 <div className="flex-1">
@@ -62,19 +60,19 @@ export default function Learn() {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-700">
+            <h2 className="section-title">
               Badges ({data.badges.filter((b) => b.earned).length} of {data.badges.length})
-            </h3>
-            <div className="grid grid-cols-3 gap-2">
+            </h2>
+            <div className="grid grid-cols-3 gap-x-2 gap-y-4">
               {data.badges.map((badge) => (
-                <div
-                  key={badge.id}
-                  className={`rounded-xl border p-3 text-center ${
-                    badge.earned ? "bg-primary-50 border-primary-500" : "bg-white border-gray-100 opacity-60"
-                  }`}
-                >
-                  <p className="text-xs font-bold text-gray-900">{badge.title}</p>
-                  <p className="text-[10px] text-gray-500 mt-1">{badge.earned ? "Earned" : badge.how}</p>
+                <div key={badge.id} className="text-center">
+                  <div className={`hexagon mx-auto w-20 h-[4.5rem] flex items-center justify-center ${badge.earned ? "bg-signal" : "bg-ink/10"}`}>
+                    <span className={`font-display text-3xl font-extrabold ${badge.earned ? "text-ink" : "text-ink/30"}`}>
+                      {badge.earned ? "★" : "?"}
+                    </span>
+                  </div>
+                  <p className="font-display uppercase font-bold text-sm mt-1">{badge.title}</p>
+                  <p className="text-[11px] text-gray-600 leading-tight">{badge.earned ? "Earned" : badge.how}</p>
                 </div>
               ))}
             </div>

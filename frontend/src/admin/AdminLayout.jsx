@@ -6,10 +6,10 @@ function NavItem({ to, label, icon }) {
       to={to}
       end={to === "/admin"}
       className={({ isActive }) =>
-        `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+        `flex items-center gap-3 px-3 py-2.5 rounded-md font-display uppercase tracking-wider font-bold transition ${
           isActive
-            ? "bg-primary-600 text-white"
-            : "text-gray-600 hover:bg-gray-100"
+            ? "bg-signal text-ink"
+            : "text-white/70 hover:bg-white/10"
         }`
       }
     >
@@ -23,10 +23,10 @@ export default function AdminLayout() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex h-screen bg-paper overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-56 bg-white border-r border-gray-200 flex flex-col shrink-0">
-        <div className="px-4 py-5 border-b border-gray-100">
+      <aside className="w-56 bg-ink text-white flex flex-col shrink-0 border-r-4 border-signal">
+        <div className="px-4 py-5 border-b border-white/10">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 bg-primary-600 rounded-md flex items-center justify-center">
               <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -35,8 +35,8 @@ export default function AdminLayout() {
               </svg>
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-900">CivicSense</p>
-              <p className="text-xs text-gray-400">Admin Panel</p>
+              <p className="font-display uppercase tracking-widest font-extrabold">CivicSense</p>
+              <p className="text-xs text-white/50">Admin panel</p>
             </div>
           </div>
         </div>
@@ -80,10 +80,10 @@ export default function AdminLayout() {
           />
         </nav>
 
-        <div className="px-3 py-4 border-t border-gray-100">
+        <div className="px-3 py-4 border-t border-white/10">
           <button
             onClick={() => navigate("/")}
-            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition"
+            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 transition"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />

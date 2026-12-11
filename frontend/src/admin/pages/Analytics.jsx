@@ -52,7 +52,7 @@ export default function Analytics() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Confidence distribution */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div className="card p-6">
           <p className="text-sm font-semibold text-gray-700 mb-1">Model Confidence Distribution</p>
           <p className="text-xs text-gray-400 mb-4">How confident the ML model is across all submissions</p>
           <ResponsiveContainer width="100%" height={220}>
@@ -68,7 +68,7 @@ export default function Analytics() {
         </div>
 
         {/* Reports by city */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div className="card p-6">
           <p className="text-sm font-semibold text-gray-700 mb-1">Top Cities by Reports</p>
           <p className="text-xs text-gray-400 mb-4">Cities with the most reported issues</p>
           <ResponsiveContainer width="100%" height={220}>
@@ -84,7 +84,7 @@ export default function Analytics() {
       </div>
 
       {/* Low confidence reports */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <div className="card p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-sm font-semibold text-gray-700">Low Confidence Reports</p>

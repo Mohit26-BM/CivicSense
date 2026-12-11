@@ -8,9 +8,9 @@ export function useToast() {
 
 function Toast({ toast, onDismiss }) {
   const styles = {
-    success: "bg-gray-900 text-white",
-    error:   "bg-red-600 text-white",
-    info:    "bg-primary-600 text-white",
+    success: "bg-ink text-white border-l-8 border-signal",
+    error:   "bg-ink text-white border-l-8 border-red-500",
+    info:    "bg-ink text-white border-l-8 border-primary-500",
   };
 
   const icons = {
