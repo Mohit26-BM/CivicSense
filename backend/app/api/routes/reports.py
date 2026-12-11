@@ -103,15 +103,18 @@ def get_nearby(
     latitude: float = Query(..., ge=-90, le=90),
     longitude: float = Query(..., ge=-180, le=180),
     category: Optional[str] = None,
+    radius: int = Query(settings.NEARBY_M, ge=10, le=500),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Open reports close to a spot, nearest first."""
-    # A rough box first (0.002 degrees is over 150 m in India), then exact distance.
+    # A rough box first, then the exact distance. A degree is at least 90 km
+    # anywhere in India.
+    box = radius / 90_000
     query = db.query(Report).filter(
         Report.status != "resolved",
-        Report.latitude.between(latitude - 0.002, latitude + 0.002),
-        Report.longitude.between(longitude - 0.002, longitude + 0.002),
+        Report.latitude.between(latitude - box, latitude + box),
+        Report.longitude.between(longitude - box, longitude + box),
     )
     if category:
         query = query.filter(Report.category == category)
@@ -123,7 +126,7 @@ def get_nearby(
     found = []
     for report in query.all():
         distance = distance_m(latitude, longitude, report.latitude, report.longitude)
-        if distance <= settings.NEARBY_M:
+        if distance <= radius:
             found.append(
                 NearbyReport(
                     **ReportOut.model_validate(report).model_dump(),
@@ -132,7 +135,7 @@ def get_nearby(
                     confirmed_by_you=report.id in mine,
                 )
             )
-    return sorted(found, key=lambda item: item.distance_m)[:5]
+    return sorted(found, key=lambda item: item.distance_m)[:20]
 
 
 @router.post("/my/seen", status_code=204)

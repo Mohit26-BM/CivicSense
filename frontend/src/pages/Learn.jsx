@@ -41,6 +41,11 @@ export default function Learn() {
             ))}
           </section>
 
+          <Link to="/ar/sort" className="block rounded-xl bg-primary-600 text-white px-4 py-3">
+            <p className="text-sm font-bold">Practise: sort the waste in AR</p>
+            <p className="text-xs text-primary-100 mt-0.5">Place three bins on your floor and fill them</p>
+          </Link>
+
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-700">Lessons</h3>
             {data.lessons.map((lesson) => (

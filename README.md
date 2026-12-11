@@ -130,7 +130,7 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | POST | `/api/reports/` | signed in | Submit a photo with its location |
 | GET | `/api/reports/` | signed in | All reports, without reporter details |
 | GET | `/api/reports/my` | signed in | Your reports |
-| GET | `/api/reports/nearby` | signed in | Open reports within 50 m |
+| GET | `/api/reports/nearby` | signed in | Open reports within 50 m, or `radius` up to 500 m |
 | POST | `/api/reports/{id}/confirm` | signed in | "I see it too" |
 | POST | `/api/reports/my/seen` | signed in | Clear the "fixed" badge |
 | GET | `/api/leaderboard/` | anyone | Points table |
@@ -157,6 +157,22 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 Three lessons with 20 questions, in `backend/app/content/lessons.json`. Passing one (70%) earns 10 points once.
 
 Weekly challenges start on Monday (Indian time): 3 accepted reports (+15), 2 confirmations (+5), 1 new lesson (+5). Six badges are worked out from what you have done.
+
+---
+
+## AR (Android)
+
+- **Sort the waste** (Learn tab): in Chrome on a phone with Google Play Services for AR, place three bins on the floor and sort 10 items. Other phones play it over the camera view.
+- **Look around** (Map tab): reports within 200 m appear as labels over the camera, using GPS and the compass. Both are rough.
+
+Phones only allow the camera, sensors and AR over HTTPS. With the backend running:
+
+```bash
+cd frontend
+npm run dev:phone
+```
+
+Join the phone to the same Wi-Fi, open the `https://192.168.x.x:5173` address that is printed, and accept the certificate warning (it is your own computer's certificate). Allow Node.js on private networks if Windows asks. Anyone on that Wi-Fi can reach the app while this runs.
 
 ---
 

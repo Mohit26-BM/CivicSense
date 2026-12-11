@@ -52,3 +52,6 @@ ml/results/
 
 # Project documents that must not be published
 *.docx
+
+# Temporary build and test files
+.ar-tmp/

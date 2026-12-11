@@ -26,6 +26,8 @@ def test_nearby_lists_open_reports_of_that_kind_close_by(client, user, bob):
     assert nearby(client, user)[0]["yours"]
     assert nearby(client, bob, category="waterlogging") == []
     assert nearby(client, bob, latitude=28.611) == []  # about 110 m away
+    assert len(nearby(client, bob, latitude=28.611, radius=200)) == 1
+    assert client.get("/api/reports/nearby", params={**HERE, "radius": 5000}, headers=bob).status_code == 422
 
 
 def test_confirming_counts_once_and_earns_two_points(client, user, bob):
