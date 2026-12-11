@@ -1,7 +1,7 @@
 """
 Data preparation pipeline:
   1. Validate raw images (corrupt check, min-size check)
-  2. Remove duplicates using perceptual hashing
+  2. Remove identical files (near-copies are not detected)
   3. Split into train / val / test (70 / 15 / 15)
   4. Save a manifest CSV for reproducibility
 

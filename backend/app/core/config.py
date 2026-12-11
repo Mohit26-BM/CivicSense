@@ -1,5 +1,11 @@
-from pydantic_settings import BaseSettings
+import hashlib
 from typing import List
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings
+
+# SHA-256 of an example key that was once published in this repository.
+LEAKED_KEY_HASH = "0404db2879d136750eecbfa780b97e12c37a0cd0082ed029b0fc24d2edc94261"
 
 
 class Settings(BaseSettings):
@@ -33,6 +39,24 @@ class Settings(BaseSettings):
         "road_infrastructure",
         "other",
     ]
+
+    # Reports
+    MAX_UPLOAD_BYTES: int = 8 * 1024 * 1024
+    MAX_REPORTS_PER_DAY: int = 20
+    # Below this, points wait until an admin acknowledges the report.
+    CONFIDENT: float = 0.6
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def secret_must_be_private(cls, value: str) -> str:
+        if len(value) < 32:
+            raise ValueError("SECRET_KEY must be at least 32 characters")
+        if hashlib.sha256(value.encode()).hexdigest() == LEAKED_KEY_HASH:
+            raise ValueError(
+                "SECRET_KEY is the published example. Generate a new one: "
+                'python -c "import secrets; print(secrets.token_hex(32))"'
+            )
+        return value
 
     class Config:
         env_file = ".env"

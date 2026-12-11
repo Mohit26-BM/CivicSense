@@ -49,3 +49,6 @@ alembic/versions/
 
 # Training outputs
 ml/results/
+
+# Project documents that must not be published
+*.docx

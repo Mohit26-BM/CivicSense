@@ -7,9 +7,10 @@ import numpy as np
 from ml.src.dataset import CivicDataset, CLASSES
 from ml.src.model import build_model, load_checkpoint
 import argparse
+from pathlib import Path
 
 
-def evaluate(model_path: str, data_dir: str):
+def evaluate(model_path: str, data_dir: str, split: str = "test"):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     model = build_model(pretrained=False)
@@ -17,7 +18,7 @@ def evaluate(model_path: str, data_dir: str):
     model.to(device)
     model.eval()
 
-    val_ds = CivicDataset(data_dir, split="val")
+    val_ds = CivicDataset(data_dir, split=split)
     val_loader = DataLoader(val_ds, batch_size=32, num_workers=2)
 
     all_preds, all_labels = [], []
@@ -39,6 +40,7 @@ def evaluate(model_path: str, data_dir: str):
     plt.ylabel("True Label")
     plt.xlabel("Predicted Label")
     plt.tight_layout()
+    Path("ml/results").mkdir(parents=True, exist_ok=True)
     plt.savefig("ml/results/confusion_matrix.png", dpi=150)
     print("Confusion matrix saved to ml/results/confusion_matrix.png")
 
@@ -46,6 +48,7 @@ def evaluate(model_path: str, data_dir: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="ml/models/efficientnet_civic.pt")
-    parser.add_argument("--data", default="ml/data")
+    parser.add_argument("--data", default="ml/data/processed")
+    parser.add_argument("--split", default="test", choices=["val", "test"])
     args = parser.parse_args()
-    evaluate(args.model, args.data)
+    evaluate(args.model, args.data, args.split)

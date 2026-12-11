@@ -11,7 +11,23 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Sign the user out when the server no longer accepts the token.
+let sessionExpired = () => {};
+export const onSessionExpired = (handler) => {
+  sessionExpired = handler;
+};
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLogin = error.config?.url === "/auth/login";
+    if (error.response?.status === 401 && !isLogin) sessionExpired();
+    return Promise.reject(error);
+  }
+);
+
 // --- Auth ---
+export const getMe = () => api.get("/auth/me");
+
 export const login = (email, password) =>
   api.post("/auth/login", { email, password });
 

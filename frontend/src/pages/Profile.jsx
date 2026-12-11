@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getMyReports } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 const STATUS_COLORS = {
   pending:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  reviewed:  "bg-blue-50 text-blue-700 border-blue-200",
+  acknowledged: "bg-blue-50 text-blue-700 border-blue-200",
   resolved:  "bg-green-50 text-green-700 border-green-200",
 };
 
 export default function Profile() {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const toast = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    refreshUser().catch(() => {});
     getMyReports()
       .then((res) => setReports(res.data))
+      .catch(() => toast("Could not load your reports", "error"))
       .finally(() => setLoading(false));
   }, []);
 
-  const totalPoints = reports.reduce((sum, r) => sum + (r.points_awarded ?? 0), 0);
+  const totalPoints = user?.points ?? 0;
 
   return (
     <div className="pb-24">
@@ -34,7 +37,7 @@ export default function Profile() {
             </svg>
           </div>
           <div>
-            <p className="text-white font-bold text-base">{user?.email}</p>
+            <p className="text-white font-bold text-base">{user?.username}</p>
             <p className="text-primary-100 text-sm">{reports.length} reports submitted</p>
           </div>
         </div>
@@ -97,6 +100,12 @@ export default function Profile() {
               </li>
             ))}
           </ul>
+        )}
+
+        {user?.is_admin && (
+          <Link to="/admin" className="block text-center border border-primary-600 text-primary-700 py-3 rounded-lg text-sm font-semibold">
+            Open admin dashboard
+          </Link>
         )}
 
         <button

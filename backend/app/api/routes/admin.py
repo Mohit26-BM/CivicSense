@@ -1,10 +1,14 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func, cast, Date
+from sqlalchemy import func
 from app.db.database import get_db
 from app.db.models import User, Report
+from app.db.schemas import Status, StatusUpdate
+from app.api.deps import get_current_admin
+from app.services.points import award_if_due
 
-router = APIRouter()
+# Every route here needs a signed-in administrator.
+router = APIRouter(dependencies=[Depends(get_current_admin)])
 
 
 @router.get("/stats")
@@ -27,9 +31,9 @@ def get_stats(db: Session = Depends(get_db)):
     )
 
     daily = (
-        db.query(cast(Report.created_at, Date).label("date"), func.count(Report.id).label("count"))
-        .group_by(cast(Report.created_at, Date))
-        .order_by(cast(Report.created_at, Date))
+        db.query(func.date(Report.created_at).label("date"), func.count(Report.id).label("count"))
+        .group_by(func.date(Report.created_at))
+        .order_by(func.date(Report.created_at))
         .all()
     )
 
@@ -51,9 +55,9 @@ def get_stats(db: Session = Depends(get_db)):
 
 @router.get("/reports")
 def get_all_reports(
-    skip: int = 0,
-    limit: int = 100,
-    status: str = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    status: Status = None,
     category: str = None,
     db: Session = Depends(get_db),
 ):
@@ -88,10 +92,12 @@ def get_all_reports(
 
 
 @router.patch("/reports/{report_id}/status")
-def update_status(report_id: int, body: dict, db: Session = Depends(get_db)):
-    report = db.query(Report).filter(Report.id == report_id).first()
+def update_status(report_id: int, body: StatusUpdate, db: Session = Depends(get_db)):
+    report = db.get(Report, report_id)
     if not report:
-        return {"error": "not found"}
-    report.status = body.get("status", report.status)
+        raise HTTPException(status_code=404, detail="Report not found")
+    report.status = body.status
+    if body.status != "pending":
+        award_if_due(report)
     db.commit()
     return {"id": report_id, "status": report.status}

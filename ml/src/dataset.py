@@ -41,13 +41,16 @@ class CivicDataset(Dataset):
         self.root = Path(root) / split
         self.transform = TRAIN_TRANSFORMS if split == "train" else VAL_TRANSFORMS
         self.samples = []
+        if not self.root.is_dir():
+            raise FileNotFoundError(f"No images folder at {self.root}")
 
         for class_idx, class_name in enumerate(CLASSES):
             class_dir = self.root / class_name
             if not class_dir.exists():
                 continue
-            for img_path in class_dir.glob("*.[jJpP][pPnN][gG]"):
-                self.samples.append((str(img_path), class_idx))
+            for img_path in sorted(class_dir.iterdir()):
+                if img_path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+                    self.samples.append((str(img_path), class_idx))
 
     def __len__(self):
         return len(self.samples)

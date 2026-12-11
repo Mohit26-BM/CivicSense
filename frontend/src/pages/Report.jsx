@@ -3,24 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { classifyImage, submitReport } from "../services/api";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { useToast } from "../context/ToastContext";
-
-const CATEGORY_LABELS = {
-  pothole: "Pothole",
-  waste_dumping: "Waste Dumping",
-  broken_infrastructure: "Broken Infrastructure",
-  waterlogging: "Waterlogging",
-  road_infrastructure: "Road Infrastructure",
-  other: "Other",
-};
-
-const CATEGORY_COLORS = {
-  pothole: "bg-red-50 border-red-200 text-red-700",
-  waste_dumping: "bg-orange-50 border-orange-200 text-orange-700",
-  broken_infrastructure: "bg-purple-50 border-purple-200 text-purple-700",
-  waterlogging: "bg-blue-50 border-blue-200 text-blue-700",
-  road_infrastructure: "bg-yellow-50 border-yellow-200 text-yellow-700",
-  other: "bg-gray-50 border-gray-200 text-gray-700",
-};
+import { useAuth } from "../context/AuthContext";
+import { CATEGORIES, CONFIDENT, errorMessage, label } from "../constants";
 
 export default function Report() {
   const navigate = useNavigate();
@@ -34,13 +18,16 @@ export default function Report() {
   const [submitting, setSubmitting] = useState(false);
   const [classifying, setClassifying] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [category, setCategory] = useState("");
   const toast = useToast();
+  const { refreshUser } = useAuth();
 
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setImageFile(file);
     setClassification(null);
+    setCategory("");
     setPreview(URL.createObjectURL(file));
     setClassifying(true);
     const fd = new FormData();
@@ -48,9 +35,10 @@ export default function Report() {
     try {
       const res = await classifyImage(fd);
       setClassification(res.data);
-      toast(`Detected: ${CATEGORY_LABELS[res.data.category] ?? res.data.category}`, "info");
-    } catch {
-      toast("Could not classify image", "error");
+      setCategory(res.data.category);
+      toast(`Detected: ${label(res.data.category)}`, "info");
+    } catch (err) {
+      toast(errorMessage(err, "Could not classify image"), "error");
     } finally {
       setClassifying(false);
     }
@@ -64,13 +52,20 @@ export default function Report() {
     fd.append("latitude", location.lat);
     fd.append("longitude", location.lng);
     fd.append("description", description);
+    if (category) fd.append("category", category);
     try {
-      await submitReport(fd);
-      toast("Report submitted — +10 points!", "success");
+      const { data } = await submitReport(fd);
+      toast(
+        data.points_awarded
+          ? `Report submitted: +${data.points_awarded} points`
+          : "Report submitted. Points follow once it is checked.",
+        "success"
+      );
+      refreshUser().catch(() => {});
       setSubmitted(true);
       setTimeout(() => navigate("/"), 1500);
-    } catch {
-      toast("Failed to submit report. Try again.", "error");
+    } catch (err) {
+      toast(errorMessage(err, "Failed to submit report. Try again."), "error");
       setSubmitting(false);
     }
   };
@@ -126,19 +121,21 @@ export default function Report() {
           </div>
         )}
         {classification && !classifying && (
-          <div className={`rounded-xl border px-4 py-3 ${CATEGORY_COLORS[classification.category] ?? "bg-gray-50 border-gray-200 text-gray-700"}`}>
+          <div className="card px-4 py-3 space-y-2">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide opacity-60">Detected Issue</p>
-                <p className="font-bold text-base mt-0.5">
-                  {CATEGORY_LABELS[classification.category] ?? classification.category}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs opacity-60">Confidence</p>
-                <p className="font-bold text-lg">{(classification.confidence * 100).toFixed(0)}%</p>
-              </div>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Detected issue</p>
+              <p className="text-xs text-gray-500">
+                Confidence {(classification.confidence * 100).toFixed(0)}%
+              </p>
             </div>
+            <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Issue category">
+              {Object.keys(CATEGORIES).map((key) => (
+                <option key={key} value={key}>{label(key)}</option>
+              ))}
+            </select>
+            {classification.confidence < CONFIDENT && (
+              <p className="text-xs text-yellow-700">The app is not sure. Please check the category.</p>
+            )}
           </div>
         )}
 
@@ -172,7 +169,7 @@ export default function Report() {
           <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <p className="text-xs text-primary-700 font-medium">Submitting this report earns you 10 points</p>
+          <p className="text-xs text-primary-700 font-medium">A clear photo of a real issue earns 10 points</p>
         </div>
 
         <button

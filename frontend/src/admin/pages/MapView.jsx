@@ -2,17 +2,9 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../../services/api";
+import { CATEGORIES, color } from "../../constants";
 
-const CATEGORY_COLORS = {
-  pothole:              "#ef4444",
-  waste_dumping:        "#f97316",
-  broken_infrastructure:"#8b5cf6",
-  waterlogging:         "#3b82f6",
-  road_infrastructure:  "#eab308",
-  other:                "#6b7280",
-};
-
-const CATEGORIES = ["pothole", "waste_dumping", "broken_infrastructure", "waterlogging", "road_infrastructure", "other"];
+const KEYS = Object.keys(CATEGORIES);
 
 export default function MapView() {
   const [reports, setReports] = useState([]);
@@ -40,15 +32,15 @@ export default function MapView() {
           className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">All Categories</option>
-          {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
+          {KEYS.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
         </select>
       </div>
 
       {/* Legend */}
       <div className="flex flex-wrap gap-3">
-        {CATEGORIES.map((c) => (
+        {KEYS.map((c) => (
           <div key={c} className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-full" style={{ background: CATEGORY_COLORS[c] }} />
+            <div className="w-3 h-3 rounded-full" style={{ background: color(c) }} />
             <span className="text-xs text-gray-500 capitalize">{c.replace(/_/g, " ")}</span>
           </div>
         ))}
@@ -76,7 +68,7 @@ export default function MapView() {
                 center={[r.latitude, r.longitude]}
                 radius={7}
                 pathOptions={{
-                  fillColor: CATEGORY_COLORS[r.category] ?? "#6b7280",
+                  fillColor: color(r.category),
                   color: "#fff",
                   weight: 1.5,
                   fillOpacity: 0.85,

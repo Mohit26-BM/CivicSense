@@ -12,13 +12,22 @@ import Reports from "./admin/pages/Reports";
 import Analytics from "./admin/pages/Analytics";
 import MapView from "./admin/pages/MapView";
 
-function AppRoutes() {
+// The server enforces this too; this only keeps others off the screens.
+function AdminOnly({ children }) {
   const { user } = useAuth();
+  if (!user) return <Navigate to="/login" />;
+  return user.is_admin ? children : <Navigate to="/" />;
+}
+
+function AppRoutes() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <p className="p-8 text-sm text-gray-400">Loading...</p>;
 
   return (
     <Routes>
       {/* Admin — full-width, no mobile shell */}
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/admin" element={<AdminOnly><AdminLayout /></AdminOnly>}>
         <Route index element={<Overview />} />
         <Route path="reports" element={<Reports />} />
         <Route path="analytics" element={<Analytics />} />

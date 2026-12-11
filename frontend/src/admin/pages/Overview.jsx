@@ -4,15 +4,7 @@ import {
   LineChart, Line, PieChart, Pie, Cell, Legend,
 } from "recharts";
 import api from "../../services/api";
-
-const CATEGORY_COLORS = {
-  pothole: "#ef4444",
-  waste_dumping: "#f97316",
-  broken_infrastructure: "#8b5cf6",
-  waterlogging: "#3b82f6",
-  road_infrastructure: "#eab308",
-  other: "#6b7280",
-};
+import { color } from "../../constants";
 
 const STATUS_COLORS = ["#16a34a", "#eab308", "#6b7280"];
 
@@ -51,7 +43,7 @@ export default function Overview() {
   const categoryData = by_category.map((d) => ({
     ...d,
     label: d.category.replace(/_/g, " "),
-    fill: CATEGORY_COLORS[d.category] ?? "#6b7280",
+    fill: color(d.category),
   }));
 
   return (
@@ -67,7 +59,7 @@ export default function Overview() {
         <StatCard label="Registered Users" value={totals.users} />
         <StatCard label="Resolved" value={totals.resolved} color="text-primary-600" />
         <StatCard label="Pending" value={totals.pending} color="text-yellow-500" />
-        <StatCard label="Avg Confidence" value={`${(totals.avg_confidence * 100).toFixed(1)}%`} sub="ML model accuracy" />
+        <StatCard label="Avg Confidence" value={`${(totals.avg_confidence * 100).toFixed(1)}%`} sub="How sure the model was, not accuracy" />
       </div>
 
       {/* Charts row */}

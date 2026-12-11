@@ -22,7 +22,7 @@ export default function Leaderboard() {
     <div className="pb-24">
       <div className="bg-white border-b border-gray-100 px-4 py-4">
         <h2 className="text-base font-bold text-gray-900">Leaderboard</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Top contributors in your city</p>
+        <p className="text-xs text-gray-500 mt-0.5">Top contributors</p>
       </div>
 
       <div className="p-4">

@@ -31,7 +31,7 @@ CivicSense/
 
 - **Architecture:** EfficientNet-B0 with replaced classifier head
 - **Classes:** pothole, waste_dumping, broken_infrastructure, waterlogging, road_infrastructure, other
-- **Test accuracy:** 91.2% on held-out test set (99 images)
+- **Test accuracy:** 91.9% (91 of 99 held-out images). The images come from the same web searches as the training set, so accuracy on phone photos is untested
 - **Training:** 20 epochs, AdamW + CosineAnnealingLR, class-weighted CrossEntropyLoss
 - **Dataset:** 623 images collected via BingImageCrawler, manually reviewed, 70/15/15 split
 
@@ -56,25 +56,33 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Fill in `backend/.env`:
-
-```env
-DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-SECRET_KEY=any-random-32-char-string
-DEBUG=True
-ALLOWED_ORIGINS=["http://localhost:5173"]
-```
-
-Run migrations and start the server:
+Fill in `backend/.env` (see `.env.example`). `SECRET_KEY` must be your own random value of at least 32 characters:
 
 ```bash
-alembic revision --autogenerate -m "initial tables"
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+The trained weights must be at `backend/app/ml/model_weights/efficientnet_civic.pt`; the server will not start without them.
+
+Create the tables and start the server:
+
+```bash
 alembic upgrade head
 uvicorn app.main:app --reload
-# API docs → http://localhost:8000/docs
+# API docs: http://localhost:8000/docs
+```
+
+Register an account in the app, then make it an administrator:
+
+```bash
+python make_admin.py you@example.com
+```
+
+Tests use a temporary database and no outside services:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
 ```
 
 ### 2. Frontend
@@ -102,6 +110,9 @@ python -m ml.src.data_prep --raw ml/data/raw --out ml/data/processed
 # Train (GPU recommended — use ml/notebooks/03_colab_training.ipynb for Google Colab)
 python -m ml.src.train --config ml/configs/train_config.yaml
 
+# Check accuracy on the test split
+python -m ml.src.evaluate
+
 # Copy weights to backend
 copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 ```
@@ -110,20 +121,25 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 
 ## API Endpoints
 
-| Method | Endpoint                         | Description                                       |
-| ------ | -------------------------------- | ------------------------------------------------- |
-| POST   | `/api/auth/register`             | Register a new user                               |
-| POST   | `/api/auth/login`                | Login, returns JWT token                          |
-| POST   | `/api/classify/`                 | Classify an image (returns category + confidence) |
-| POST   | `/api/reports/`                  | Submit a report with image + GPS                  |
-| GET    | `/api/reports/`                  | Get all reports (public)                          |
-| GET    | `/api/reports/my`                | Get current user's reports                        |
-| GET    | `/api/leaderboard/`              | Get points leaderboard                            |
-| GET    | `/api/admin/stats`               | Aggregated stats for dashboard                    |
-| GET    | `/api/admin/reports`             | All reports with user info                        |
-| PATCH  | `/api/admin/reports/{id}/status` | Update report status                              |
+| Method | Endpoint | Who | Description |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | anyone | Create an account (password of 8 characters or more) |
+| POST | `/api/auth/login` | anyone | Sign in, returns a token |
+| GET | `/api/auth/me` | signed in | Your account and points |
+| POST | `/api/classify/` | signed in | Suggest a category for a photo |
+| POST | `/api/reports/` | signed in | Submit a photo with its location |
+| GET | `/api/reports/` | signed in | All reports, without reporter details |
+| GET | `/api/reports/my` | signed in | Your reports |
+| GET | `/api/leaderboard/` | anyone | Points table |
+| GET | `/api/admin/stats` | admin | Totals for the dashboard |
+| GET | `/api/admin/reports` | admin | Reports with reporter details |
+| PATCH | `/api/admin/reports/{id}/status` | admin | Set pending, acknowledged or resolved |
 
-Full interactive docs at `http://localhost:8000/docs`.
+## Rules
+
+- A photo can be reported once. Location data inside the file is removed before it is stored.
+- 10 points at once when the model is confident and you keep its category; otherwise when an administrator acknowledges the report.
+- "Other" earns no points. At most 20 reports a day.
 
 ---
 
@@ -142,7 +158,7 @@ Full interactive docs at `http://localhost:8000/docs`.
 
 ## Admin Dashboard
 
-Accessible at `/admin` — no separate login required for local development.
+Accessible at `/admin` to administrator accounts only.
 
 - **Overview** — KPI cards, reports by category, status pie chart, daily volume
 - **Reports** — searchable and filterable table with inline status update

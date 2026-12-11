@@ -23,13 +23,9 @@ class CivicClassifier:
         model.classifier[1] = torch.nn.Linear(
             model.classifier[1].in_features, len(self.classes)
         )
-        try:
-            model.load_state_dict(
-                torch.load(settings.MODEL_PATH, map_location=self.device)
-            )
-            print(f"Model loaded from {settings.MODEL_PATH}")
-        except FileNotFoundError:
-            print("WARNING: model weights not found — using random weights (train first)")
+        # Without trained weights every answer would be random, so fail loudly.
+        model.load_state_dict(torch.load(settings.MODEL_PATH, map_location=self.device))
+        print(f"Model loaded from {settings.MODEL_PATH}")
         model.to(self.device)
         model.eval()
         return model

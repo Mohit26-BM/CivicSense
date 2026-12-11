@@ -1,15 +1,25 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional
 from datetime import datetime
+from typing import Literal, Optional
+
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+Status = Literal["pending", "acknowledged", "resolved"]
 
 
 # --- Auth ---
 class UserCreate(BaseModel):
-    username: str
+    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")
     email: EmailStr
-    password: str
-    ward: Optional[str] = None
-    city: Optional[str] = None
+    password: str = Field(min_length=8)
+    ward: Optional[str] = Field(None, max_length=100)
+    city: Optional[str] = Field(None, max_length=100)
+
+    @field_validator("password")
+    @classmethod
+    def fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode()) > 72:
+            raise ValueError("Password is too long")
+        return value
 
 
 class UserLogin(BaseModel):
@@ -24,6 +34,7 @@ class UserOut(BaseModel):
     points: int
     ward: Optional[str]
     city: Optional[str]
+    is_admin: bool
     created_at: datetime
 
     class Config:
@@ -36,16 +47,10 @@ class Token(BaseModel):
 
 
 # --- Reports ---
-class ReportCreate(BaseModel):
-    description: Optional[str] = None
-    latitude: float
-    longitude: float
-    address: Optional[str] = None
-
-
 class ReportOut(BaseModel):
+    """A report as other users see it: nothing about who filed it."""
+
     id: int
-    user_id: int
     category: str
     confidence: Optional[float]
     description: Optional[str]
@@ -59,6 +64,10 @@ class ReportOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class StatusUpdate(BaseModel):
+    status: Status
 
 
 # --- Classification ---

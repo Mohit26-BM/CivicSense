@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { register as apiRegister } from "../services/api";
 import { useToast } from "../context/ToastContext";
+import { errorMessage } from "../constants";
 
 function PasswordStrength({ password }) {
   if (!password) return null;
@@ -52,8 +53,7 @@ export default function Login() {
         toast("Account created successfully!", "success");
       }
     } catch (err) {
-      const msg = err.response?.data?.detail ?? "Something went wrong";
-      toast(typeof msg === "string" ? msg : "Invalid credentials", "error");
+      toast(errorMessage(err, "Something went wrong"), "error");
     } finally {
       setLoading(false);
     }
@@ -89,7 +89,7 @@ export default function Login() {
             <>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Username</label>
-                <input className="input" placeholder="e.g. mohit_b" value={form.username} onChange={set("username")} required />
+                <input className="input" placeholder="e.g. mohit_b" value={form.username} onChange={set("username")} minLength={3} maxLength={30} pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dot, dash or underscore" required />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">City</label>
@@ -103,7 +103,7 @@ export default function Login() {
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Password</label>
-            <input className="input" type="password" placeholder="••••••••" value={form.password} onChange={set("password")} required />
+            <input className="input" type="password" placeholder="••••••••" value={form.password} onChange={set("password")} minLength={mode === "register" ? 8 : undefined} required />
             {mode === "register" && <PasswordStrength password={form.password} />}
           </div>
 
