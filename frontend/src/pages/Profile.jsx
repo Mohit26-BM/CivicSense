@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getMyReports } from "../services/api";
+import { getMyReports, markResolutionsSeen } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
@@ -19,7 +19,13 @@ export default function Profile() {
   useEffect(() => {
     refreshUser().catch(() => {});
     getMyReports()
-      .then((res) => setReports(res.data))
+      .then((res) => {
+        setReports(res.data);
+        // The fixes are on screen now, so clear the badge.
+        if (res.data.some((r) => r.status === "resolved")) {
+          markResolutionsSeen().then(refreshUser).catch(() => {});
+        }
+      })
       .catch(() => toast("Could not load your reports", "error"))
       .finally(() => setLoading(false));
   }, []);
@@ -95,7 +101,17 @@ export default function Profile() {
                     {r.points_awarded > 0 && (
                       <span className="text-xs text-primary-600 font-semibold">+{r.points_awarded} pts</span>
                     )}
+                    {r.confirmations > 0 && (
+                      <span className="text-xs text-gray-500">seen by {r.confirmations} more</span>
+                    )}
                   </div>
+                  {r.resolved_image_url && (
+                    <div className="mt-2">
+                      <p className="text-xs font-semibold text-primary-700">Fixed</p>
+                      <img src={r.resolved_image_url} alt="After the fix" className="mt-1 w-full h-32 rounded-lg object-cover" />
+                      {r.resolution_note && <p className="text-xs text-gray-500 mt-1">{r.resolution_note}</p>}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}

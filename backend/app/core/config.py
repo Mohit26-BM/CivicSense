@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # Reports
     MAX_UPLOAD_BYTES: int = 8 * 1024 * 1024
     MAX_REPORTS_PER_DAY: int = 20
+    # Confirmations: offered within NEARBY_M, accepted within CONFIRM_M
+    NEARBY_M: int = 50
+    CONFIRM_M: int = 100
+    MAX_CONFIRMATIONS_PER_DAY: int = 20
     # Below this, points wait until an admin acknowledges the report.
     CONFIDENT: float = 0.6
 

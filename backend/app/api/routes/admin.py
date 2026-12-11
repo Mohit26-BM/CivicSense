@@ -1,10 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.db.database import get_db
 from app.db.models import User, Report
 from app.db.schemas import Status, StatusUpdate
 from app.api.deps import get_current_admin
+from app.services.cloudinary import upload_image
+from app.services.images import read_photo
 from app.services.points import award_if_due
 
 # Every route here needs a signed-in administrator.
@@ -85,10 +90,24 @@ def get_all_reports(
             "latitude": r.Report.latitude,
             "longitude": r.Report.longitude,
             "points_awarded": r.Report.points_awarded,
+            "confirmations": r.Report.confirmations,
+            "resolved_image_url": r.Report.resolved_image_url,
+            "resolution_note": r.Report.resolution_note,
             "created_at": str(r.Report.created_at),
         }
         for r in rows
     ]
+
+
+def set_status(report: Report, status: str) -> None:
+    if status == "resolved":
+        if report.status != "resolved":
+            report.resolved_at = datetime.now(timezone.utc)
+            report.resolution_seen = False
+    else:
+        # Reopened: the earlier "fixed" evidence no longer applies.
+        report.resolved_at = report.resolved_image_url = report.resolution_note = None
+    report.status = status
 
 
 @router.patch("/reports/{report_id}/status")
@@ -96,8 +115,29 @@ def update_status(report_id: int, body: StatusUpdate, db: Session = Depends(get_
     report = db.get(Report, report_id)
     if not report:
         raise HTTPException(status_code=404, detail="Report not found")
-    report.status = body.status
+    set_status(report, body.status)
     if body.status != "pending":
         award_if_due(report)
     db.commit()
     return {"id": report_id, "status": report.status}
+
+
+@router.post("/reports/{report_id}/resolve")
+async def resolve_with_photo(
+    report_id: int,
+    image: UploadFile = File(...),
+    note: Optional[str] = Form(None, max_length=500),
+    db: Session = Depends(get_db),
+):
+    """Mark an issue fixed, with an "after" photo the reporter can see."""
+    report = db.get(Report, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    image_bytes, _ = await read_photo(image)
+    set_status(report, "resolved")
+    report.resolved_image_url = upload_image(image_bytes, folder="civic_resolutions")
+    report.resolution_note = note
+    report.resolution_seen = False
+    award_if_due(report)
+    db.commit()
+    return {"id": report_id, "status": report.status, "resolved_image_url": report.resolved_image_url}

@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { classifyImage, submitReport } from "../services/api";
+import NearbyReports from "../components/NearbyReports";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
@@ -138,6 +139,8 @@ export default function Report() {
             )}
           </div>
         )}
+
+        {classification && !classifying && <NearbyReports location={location} category={category} />}
 
         {/* Description */}
         <div>

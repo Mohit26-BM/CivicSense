@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function MapIcon({ className }) {
   return (
@@ -41,6 +42,9 @@ const tabs = [
 ];
 
 export default function BottomNav() {
+  const { user } = useAuth();
+  const fixed = user?.new_resolutions ?? 0;
+
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 flex z-50">
       {tabs.map(({ to, label, Icon }) => (
@@ -56,7 +60,17 @@ export default function BottomNav() {
         >
           {({ isActive }) => (
             <>
-              <Icon className="w-5 h-5" />
+              <span className="relative">
+                <Icon className="w-5 h-5" />
+                {to === "/profile" && fixed > 0 && (
+                  <span
+                    aria-label={`${fixed} of your reports fixed`}
+                    className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center"
+                  >
+                    {fixed}
+                  </span>
+                )}
+              </span>
               <span className={isActive ? "font-semibold" : ""}>{label}</span>
             </>
           )}

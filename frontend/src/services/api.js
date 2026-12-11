@@ -46,6 +46,17 @@ export const getReports = (params = {}) =>
 export const getMyReports = () =>
   api.get("/reports/my");
 
+export const getNearby = (params) => api.get("/reports/nearby", { params });
+
+export const confirmReport = (id, position) => api.post(`/reports/${id}/confirm`, position);
+
+export const markResolutionsSeen = () => api.post("/reports/my/seen");
+
+export const resolveReport = (id, formData) =>
+  api.post(`/admin/reports/${id}/resolve`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
 // --- Classification (preview before submit) ---
 export const classifyImage = (formData) =>
   api.post("/classify/", formData, {

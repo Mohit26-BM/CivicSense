@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.db.database import get_db
-from app.db.models import User
+from app.db.models import Report, User
 from app.api.deps import get_current_user
 from app.db.schemas import UserCreate, UserLogin, UserOut, Token
 from app.core.security import hash_password, verify_password, create_access_token
@@ -41,5 +41,10 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserOut)
-def me(current_user: User = Depends(get_current_user)):
-    return current_user
+def me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    unseen = db.query(func.count(Report.id)).filter(
+        Report.user_id == current_user.id,
+        Report.status == "resolved",
+        Report.resolution_seen.is_(False),
+    ).scalar()
+    return UserOut.model_validate(current_user).model_copy(update={"new_resolutions": unseen})

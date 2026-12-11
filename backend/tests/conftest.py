@@ -51,6 +51,7 @@ def model_says(monkeypatch):
 @pytest.fixture
 def client(monkeypatch, model_says):
     monkeypatch.setattr(reports, "upload_image", lambda data, folder: "https://images.example/x.jpg")
+    monkeypatch.setattr("app.api.routes.admin.upload_image", lambda data, folder: "https://images.example/after.jpg")
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     return TestClient(app)

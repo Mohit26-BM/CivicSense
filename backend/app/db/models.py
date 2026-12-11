@@ -1,5 +1,5 @@
-from sqlalchemy import Boolean, Column, Integer, String, Float, DateTime, ForeignKey, Text, false
-from sqlalchemy.orm import relationship
+from sqlalchemy import Boolean, Column, Integer, String, Float, DateTime, ForeignKey, Text, UniqueConstraint, false, select
+from sqlalchemy.orm import column_property, relationship
 from sqlalchemy.sql import func
 from app.db.database import Base
 
@@ -20,6 +20,18 @@ class User(Base):
     reports = relationship("Report", back_populates="user")
 
 
+class ReportConfirmation(Base):
+    """Another user saying "I see this too"."""
+
+    __tablename__ = "report_confirmations"
+    __table_args__ = (UniqueConstraint("report_id", "user_id", name="uq_confirmation_once"),)
+
+    id = Column(Integer, primary_key=True)
+    report_id = Column(Integer, ForeignKey("reports.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class Report(Base):
     __tablename__ = "reports"
 
@@ -38,5 +50,18 @@ class Report(Base):
     points_awarded = Column(Integer, default=0)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Set when an administrator shows the issue was fixed
+    resolved_image_url = Column(String, nullable=True)
+    resolution_note = Column(Text, nullable=True)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+    resolution_seen = Column(Boolean, nullable=False, default=False, server_default=false())
+
+    confirmations = column_property(
+        select(func.count(ReportConfirmation.id))
+        .where(ReportConfirmation.report_id == id)
+        .correlate_except(ReportConfirmation)
+        .scalar_subquery()
+    )
 
     user = relationship("User", back_populates="reports")

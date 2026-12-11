@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import api from "../../services/api";
+import api, { resolveReport } from "../../services/api";
+import { useToast } from "../../context/ToastContext";
+import { errorMessage } from "../../constants";
 
 const STATUS_STYLES = {
   pending:      "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -17,6 +19,7 @@ export default function Reports() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [search, setSearch] = useState("");
   const [updating, setUpdating] = useState(null);
+  const toast = useToast();
 
   const fetchReports = () => {
     setLoading(true);
@@ -30,11 +33,37 @@ export default function Reports() {
 
   useEffect(() => { fetchReports(); }, [statusFilter, categoryFilter]);
 
+  const apply = (id, changes) =>
+    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
+
   const updateStatus = async (id, status) => {
     setUpdating(id);
-    await api.patch(`/admin/reports/${id}/status`, { status });
-    setReports((prev) => prev.map((r) => r.id === id ? { ...r, status } : r));
-    setUpdating(null);
+    try {
+      await api.patch(`/admin/reports/${id}/status`, { status });
+      apply(id, status === "resolved" ? { status } : { status, resolved_image_url: null });
+    } catch (err) {
+      toast(errorMessage(err, "Could not update the status"), "error");
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  const addAfterPhoto = async (id, file) => {
+    if (!file) return;
+    const note = window.prompt("Note for the reporter (optional)", "") ?? "";
+    const fd = new FormData();
+    fd.append("image", file);
+    if (note) fd.append("note", note.slice(0, 500));
+    setUpdating(id);
+    try {
+      const { data } = await resolveReport(id, fd);
+      apply(id, { status: data.status, resolved_image_url: data.resolved_image_url });
+      toast("Marked as fixed", "success");
+    } catch (err) {
+      toast(errorMessage(err, "Could not upload the photo"), "error");
+    } finally {
+      setUpdating(null);
+    }
   };
 
   const filtered = reports.filter((r) =>
@@ -90,6 +119,7 @@ export default function Reports() {
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Confidence</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">User</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">City</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Confirmed</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Action</th>
@@ -99,7 +129,7 @@ export default function Reports() {
               {loading ? (
                 [...Array(6)].map((_, i) => (
                   <tr key={i}>
-                    {[...Array(9)].map((_, j) => (
+                    {[...Array(10)].map((_, j) => (
                       <td key={j} className="px-4 py-3">
                         <div className="h-3 bg-gray-100 rounded animate-pulse" />
                       </td>
@@ -108,7 +138,7 @@ export default function Reports() {
                 ))
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-gray-400">No reports found</td>
+                  <td colSpan={10} className="px-4 py-12 text-center text-sm text-gray-400">No reports found</td>
                 </tr>
               ) : (
                 filtered.map((r) => (
@@ -125,6 +155,7 @@ export default function Reports() {
                     </td>
                     <td className="px-4 py-3 text-gray-600">{r.username}</td>
                     <td className="px-4 py-3 text-gray-500">{r.city ?? "—"}</td>
+                    <td className="px-4 py-3 text-gray-600">{r.confirmations}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-1 rounded border font-medium ${STATUS_STYLES[r.status] ?? ""}`}>
                         {r.status}
@@ -142,6 +173,25 @@ export default function Reports() {
                       >
                         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
+                      {r.resolved_image_url ? (
+                        <a href={r.resolved_image_url} target="_blank" rel="noreferrer" className="block mt-1 text-xs text-primary-700 font-medium">
+                          View after photo
+                        </a>
+                      ) : (
+                        <label className="block mt-1 text-xs text-primary-700 font-medium cursor-pointer">
+                          Add after photo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={updating === r.id}
+                            onChange={(e) => {
+                              addAfterPhoto(r.id, e.target.files[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      )}
                     </td>
                   </tr>
                 ))

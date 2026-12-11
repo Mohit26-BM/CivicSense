@@ -130,16 +130,22 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | POST | `/api/reports/` | signed in | Submit a photo with its location |
 | GET | `/api/reports/` | signed in | All reports, without reporter details |
 | GET | `/api/reports/my` | signed in | Your reports |
+| GET | `/api/reports/nearby` | signed in | Open reports within 50 m |
+| POST | `/api/reports/{id}/confirm` | signed in | "I see it too" |
+| POST | `/api/reports/my/seen` | signed in | Clear the "fixed" badge |
 | GET | `/api/leaderboard/` | anyone | Points table |
 | GET | `/api/admin/stats` | admin | Totals for the dashboard |
 | GET | `/api/admin/reports` | admin | Reports with reporter details |
 | PATCH | `/api/admin/reports/{id}/status` | admin | Set pending, acknowledged or resolved |
+| POST | `/api/admin/reports/{id}/resolve` | admin | Mark fixed with an after photo and note |
 
 ## Rules
 
 - A photo can be reported once. Location data inside the file is removed before it is stored.
 - 10 points at once when the model is confident and you keep its category; otherwise when an administrator acknowledges the report.
 - "Other" earns no points. At most 20 reports a day.
+- If the same kind of issue is already reported within 50 m, the app offers to confirm it instead: 2 points, once per report, while you are at the spot. Location comes from the phone and can be faked.
+- When an issue is fixed with an after photo, the reporter sees a badge and the photo on their profile.
 
 ---
 

@@ -36,6 +36,7 @@ class UserOut(BaseModel):
     city: Optional[str]
     is_admin: bool
     created_at: datetime
+    new_resolutions: int = 0  # your reports fixed since you last looked
 
     class Config:
         from_attributes = True
@@ -61,9 +62,24 @@ class ReportOut(BaseModel):
     status: str
     points_awarded: int
     created_at: datetime
+    confirmations: int
+    resolved_image_url: Optional[str]
+    resolution_note: Optional[str]
+    resolved_at: Optional[datetime]
 
     class Config:
         from_attributes = True
+
+
+class NearbyReport(ReportOut):
+    distance_m: int
+    yours: bool
+    confirmed_by_you: bool
+
+
+class Position(BaseModel):
+    latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
 
 
 class StatusUpdate(BaseModel):

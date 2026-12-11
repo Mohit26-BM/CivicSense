@@ -7,12 +7,13 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.db.database import get_db
-from app.db.models import User, Report
-from app.db.schemas import ReportOut
+from app.db.models import User, Report, ReportConfirmation
+from app.db.schemas import NearbyReport, Position, ReportOut
 from app.ml.classifier import classifier
 from app.services.cloudinary import upload_image
 from app.services.images import read_photo
-from app.services.points import award_if_due
+from app.services.geo import distance_m
+from app.services.points import POINTS_PER_CONFIRMATION, award_if_due
 
 # Reports carry exact locations, so every route needs a signed-in user.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -93,6 +94,86 @@ def get_my_reports(
         .order_by(Report.created_at.desc())
         .all()
     )
+
+
+@router.get("/nearby", response_model=List[NearbyReport])
+def get_nearby(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    category: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Open reports close to a spot, nearest first."""
+    # A rough box first (0.002 degrees is over 150 m in India), then exact distance.
+    query = db.query(Report).filter(
+        Report.status != "resolved",
+        Report.latitude.between(latitude - 0.002, latitude + 0.002),
+        Report.longitude.between(longitude - 0.002, longitude + 0.002),
+    )
+    if category:
+        query = query.filter(Report.category == category)
+
+    mine = {
+        row.report_id
+        for row in db.query(ReportConfirmation).filter(ReportConfirmation.user_id == current_user.id)
+    }
+    found = []
+    for report in query.all():
+        distance = distance_m(latitude, longitude, report.latitude, report.longitude)
+        if distance <= settings.NEARBY_M:
+            found.append(
+                NearbyReport(
+                    **ReportOut.model_validate(report).model_dump(),
+                    distance_m=round(distance),
+                    yours=report.user_id == current_user.id,
+                    confirmed_by_you=report.id in mine,
+                )
+            )
+    return sorted(found, key=lambda item: item.distance_m)[:5]
+
+
+@router.post("/my/seen", status_code=204)
+def mark_resolutions_seen(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    db.query(Report).filter(Report.user_id == current_user.id, Report.status == "resolved").update(
+        {Report.resolution_seen: True}
+    )
+    db.commit()
+
+
+@router.post("/{report_id}/confirm", response_model=ReportOut)
+def confirm_report(
+    report_id: int,
+    position: Position,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    report = db.get(Report, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if report.user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="You filed this report")
+    if report.status == "resolved":
+        raise HTTPException(status_code=400, detail="This issue is already marked as fixed")
+    away = distance_m(position.latitude, position.longitude, report.latitude, report.longitude)
+    if away > settings.CONFIRM_M:
+        raise HTTPException(status_code=400, detail="You need to be at the spot to confirm it")
+
+    mine = db.query(ReportConfirmation).filter(ReportConfirmation.user_id == current_user.id)
+    if mine.filter(ReportConfirmation.report_id == report_id).first():
+        raise HTTPException(status_code=409, detail="You have already confirmed this")
+    since = datetime.now(timezone.utc) - timedelta(days=1)
+    if mine.filter(ReportConfirmation.created_at >= since).count() >= settings.MAX_CONFIRMATIONS_PER_DAY:
+        raise HTTPException(status_code=429, detail="Daily confirmation limit reached")
+
+    db.add(ReportConfirmation(report_id=report_id, user_id=current_user.id))
+    current_user.points = (current_user.points or 0) + POINTS_PER_CONFIRMATION
+    db.commit()
+    db.refresh(report)
+    return report
 
 
 @router.get("/{report_id}", response_model=ReportOut)

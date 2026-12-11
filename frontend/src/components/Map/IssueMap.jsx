@@ -55,6 +55,13 @@ export default function IssueMap({ reports }) {
             <p className="font-semibold capitalize">{label(r.category)}</p>
             {r.description && <p className="text-xs text-gray-500">{r.description}</p>}
             <p className="text-xs text-gray-400 mt-1">Status: {r.status}</p>
+            {r.confirmations > 0 && <p className="text-xs text-gray-400">Confirmed by {r.confirmations}</p>}
+            {r.resolved_image_url && (
+              <>
+                <p className="text-xs font-semibold text-primary-700 mt-2">After the fix</p>
+                <img src={r.resolved_image_url} alt="After the fix" className="w-40 h-28 object-cover rounded" />
+              </>
+            )}
           </Popup>
         </Marker>
       ))}

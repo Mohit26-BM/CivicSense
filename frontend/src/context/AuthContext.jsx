@@ -33,6 +33,17 @@ export function AuthProvider({ children }) {
     refreshUser().catch(() => {}).finally(() => setLoading(false));
   }, [refreshUser]);
 
+  // An admin may have fixed something while the app was in the background.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible" && localStorage.getItem("token")) {
+        refreshUser().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [refreshUser]);
+
   const login = async (email, password) => {
     const { data } = await apiLogin(email, password);
     localStorage.setItem("token", data.access_token);
