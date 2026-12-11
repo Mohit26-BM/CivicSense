@@ -57,6 +57,13 @@ export const resolveReport = (id, formData) =>
     headers: { "Content-Type": "multipart/form-data" },
   });
 
+// --- Learning ---
+export const getProgress = () => api.get("/learn/progress");
+
+export const getLesson = (id) => api.get(`/learn/lessons/${id}`);
+
+export const submitQuiz = (id, answers) => api.post(`/learn/lessons/${id}/quiz`, { answers });
+
 // --- Classification (preview before submit) ---
 export const classifyImage = (formData) =>
   api.post("/classify/", formData, {

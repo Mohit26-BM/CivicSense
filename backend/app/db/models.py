@@ -32,6 +32,28 @@ class ReportConfirmation(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class QuizResult(Base):
+    """A lesson the user has passed."""
+
+    __tablename__ = "quiz_results"
+    __table_args__ = (UniqueConstraint("user_id", "lesson_id", name="uq_quiz_once"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    lesson_id = Column(String(30), nullable=False)
+    passed_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class ChallengeCompletion(Base):
+    __tablename__ = "challenge_completions"
+    __table_args__ = (UniqueConstraint("user_id", "challenge_id", "week", name="uq_challenge_weekly"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    challenge_id = Column(String(30), nullable=False)
+    week = Column(String(10), nullable=False)  # the Monday it started
+
+
 class Report(Base):
     __tablename__ = "reports"
 

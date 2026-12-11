@@ -1,0 +1,61 @@
+[
+  {
+    "id": "waste",
+    "title": "Waste sorting",
+    "summary": "Where your rubbish should go, and why it matters.",
+    "points": [
+      "Keep waste in separate bins at home: wet (food and garden waste), dry (paper, plastic, metal, glass) and hazardous (batteries, bulbs, medicines, chemicals).",
+      "Many Indian cities use green bins for wet waste and blue bins for dry waste.",
+      "Rinse and dry food containers before putting them with dry waste, so they can be recycled.",
+      "Never burn rubbish. The smoke is harmful to everyone nearby."
+    ],
+    "questions": [
+      {"text": "Vegetable peels belong in which bin?", "options": ["Dry waste", "Wet waste", "Hazardous waste"], "answer": 1, "why": "Food waste is wet waste and can be composted."},
+      {"text": "What should you do with a used battery?", "options": ["Put it with wet waste", "Burn it", "Keep it apart for hazardous or e-waste collection"], "answer": 2, "why": "Batteries contain chemicals that pollute soil and water."},
+      {"text": "Why rinse a plastic food container before recycling?", "options": ["Food left on it can spoil a batch of recyclables", "It makes the plastic heavier", "It is not necessary at all"], "answer": 0, "why": "Dirty items attract pests and contaminate recyclable material."},
+      {"text": "Which of these is dry waste?", "options": ["Leftover rice", "A newspaper", "Fruit skins"], "answer": 1, "why": "Paper is dry, recyclable waste."},
+      {"text": "Your street bin is overflowing. What is the best thing to do?", "options": ["Leave your bag beside it", "Burn the pile", "Report it and keep your waste until it can be binned"], "answer": 2, "why": "Bags left outside bins get torn open and spread litter."},
+      {"text": "What happens when household rubbish is burnt in the open?", "options": ["It releases harmful smoke", "It cleans the air", "It has no effect"], "answer": 0, "why": "Burning mixed waste, especially plastic, releases toxic smoke."},
+      {"text": "When should waste be separated?", "options": ["At the landfill", "At home, before it is collected", "It does not need to be"], "answer": 1, "why": "Mixed waste is much harder to recycle later."}
+    ]
+  },
+  {
+    "id": "road",
+    "title": "Road safety",
+    "summary": "Habits that keep you and others safe on Indian roads.",
+    "points": [
+      "Cross at a zebra crossing or signal, and keep your phone away while crossing.",
+      "Where there is no footpath, walk on the side facing oncoming traffic (the right side in India).",
+      "Riders and pillion passengers need helmets; car passengers, including those in the back, need seat belts.",
+      "Give way to ambulances and fire engines. In an emergency, call 112."
+    ],
+    "questions": [
+      {"text": "There is no footpath. Which side of the road should you walk on?", "options": ["The left, with traffic behind you", "The right, facing oncoming traffic", "The middle"], "answer": 1, "why": "Facing traffic lets you see vehicles coming and step aside."},
+      {"text": "Who must wear a helmet on a two-wheeler?", "options": ["Only the rider", "Only on highways", "Both the rider and the pillion passenger"], "answer": 2, "why": "A passenger is just as exposed in a crash."},
+      {"text": "The signal turns red as you approach. What do you do?", "options": ["Stop behind the stop line", "Stop on the zebra crossing", "Speed up to get through"], "answer": 0, "why": "The crossing must stay clear for people walking."},
+      {"text": "An ambulance with its siren on is behind you. What should you do?", "options": ["Race ahead of it", "Move aside and let it pass", "Stop in the middle of the road"], "answer": 1, "why": "Seconds matter for the person inside."},
+      {"text": "Do back-seat passengers in a car need seat belts?", "options": ["No", "Only children", "Yes"], "answer": 2, "why": "An unbelted back passenger can be thrown forward and hurt others too."},
+      {"text": "Which number reaches emergency services across India?", "options": ["112", "999", "911"], "answer": 0, "why": "112 is India's single emergency number."},
+      {"text": "Is it safe to look at your phone while crossing the road?", "options": ["Yes, if the road looks empty", "No", "Yes, with headphones on"], "answer": 1, "why": "Your eyes and ears are needed to notice traffic."}
+    ]
+  },
+  {
+    "id": "hygiene",
+    "title": "Public hygiene",
+    "summary": "Small actions that stop disease spreading.",
+    "points": [
+      "Wash your hands with soap for at least 20 seconds, especially before eating and after using the toilet.",
+      "Cover coughs and sneezes with your elbow or a tissue.",
+      "Empty containers that collect water. Mosquitoes breed in it.",
+      "Do not spit or urinate in public places."
+    ],
+    "questions": [
+      {"text": "How long should you wash your hands with soap?", "options": ["About 2 seconds", "At least 20 seconds", "Water alone is enough"], "answer": 1, "why": "Soap needs time to remove germs."},
+      {"text": "You need to sneeze and have no tissue. Where should you sneeze?", "options": ["Into your elbow", "Into your hands", "Into the open air"], "answer": 0, "why": "Hands carry germs to whatever you touch next."},
+      {"text": "Why empty water from old tyres and pots?", "options": ["To save the containers", "Mosquitoes that spread disease breed there", "To water the road"], "answer": 1, "why": "The mosquito that spreads dengue breeds in small pools of still water."},
+      {"text": "Why is spitting in public a problem?", "options": ["It can spread infections", "It only affects the road's colour", "It is not a problem"], "answer": 0, "why": "Some diseases spread through saliva and droplets."},
+      {"text": "You see a leaking sewer in your street. What should you do?", "options": ["Ignore it", "Cover it with rubbish", "Report it so it can be repaired"], "answer": 2, "why": "Sewage can contaminate drinking water."},
+      {"text": "Where should a used mask or tissue go?", "options": ["On the ground", "In a covered bin", "In a drain"], "answer": 1, "why": "Used items can carry germs and block drains."}
+    ]
+  }
+]

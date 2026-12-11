@@ -4,6 +4,8 @@ import BottomNav from "./components/common/BottomNav";
 import Home from "./pages/Home";
 import Report from "./pages/Report";
 import Leaderboard from "./pages/Leaderboard";
+import Learn from "./pages/Learn";
+import Lesson from "./pages/Lesson";
 import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import AdminLayout from "./admin/AdminLayout";
@@ -43,6 +45,8 @@ function AppRoutes() {
               <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
               <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
               <Route path="/report" element={user ? <Report /> : <Navigate to="/login" />} />
+              <Route path="/learn" element={user ? <Learn /> : <Navigate to="/login" />} />
+              <Route path="/learn/:id" element={user ? <Lesson /> : <Navigate to="/login" />} />
               <Route path="/leaderboard" element={user ? <Leaderboard /> : <Navigate to="/login" />} />
               <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
             </Routes>

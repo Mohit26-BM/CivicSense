@@ -134,6 +134,9 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | POST | `/api/reports/{id}/confirm` | signed in | "I see it too" |
 | POST | `/api/reports/my/seen` | signed in | Clear the "fixed" badge |
 | GET | `/api/leaderboard/` | anyone | Points table |
+| GET | `/api/learn/progress` | signed in | Challenges, badges and lessons |
+| GET | `/api/learn/lessons/{id}` | signed in | A lesson and its questions |
+| POST | `/api/learn/lessons/{id}/quiz` | signed in | Mark answers |
 | GET | `/api/admin/stats` | admin | Totals for the dashboard |
 | GET | `/api/admin/reports` | admin | Reports with reporter details |
 | PATCH | `/api/admin/reports/{id}/status` | admin | Set pending, acknowledged or resolved |
@@ -146,6 +149,14 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 - "Other" earns no points. At most 20 reports a day.
 - If the same kind of issue is already reported within 50 m, the app offers to confirm it instead: 2 points, once per report, while you are at the spot. Location comes from the phone and can be faked.
 - When an issue is fixed with an after photo, the reporter sees a badge and the photo on their profile.
+
+---
+
+## Learning
+
+Three lessons with 20 questions, in `backend/app/content/lessons.json`. Passing one (70%) earns 10 points once.
+
+Weekly challenges start on Monday (Indian time): 3 accepted reports (+15), 2 confirmations (+5), 1 new lesson (+5). Six badges are worked out from what you have done.
 
 ---
 

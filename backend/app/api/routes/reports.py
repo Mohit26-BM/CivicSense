@@ -14,6 +14,7 @@ from app.services.cloudinary import upload_image
 from app.services.images import read_photo
 from app.services.geo import distance_m
 from app.services.points import POINTS_PER_CONFIRMATION, award_if_due
+from app.services.progress import award_challenges
 
 # Reports carry exact locations, so every route needs a signed-in user.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -64,6 +65,7 @@ async def create_report(
     # Points at once only when the model is sure and the user agrees with it.
     if chosen == result["category"] and result["confidence"] >= settings.CONFIDENT:
         award_if_due(report)
+        award_challenges(db, current_user)
 
     db.commit()
     db.refresh(report)
@@ -171,6 +173,7 @@ def confirm_report(
 
     db.add(ReportConfirmation(report_id=report_id, user_id=current_user.id))
     current_user.points = (current_user.points or 0) + POINTS_PER_CONFIRMATION
+    award_challenges(db, current_user)
     db.commit()
     db.refresh(report)
     return report

@@ -34,9 +34,18 @@ function UserIcon({ className }) {
   );
 }
 
+function BookIcon({ className }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.500 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V19" />
+    </svg>
+  );
+}
+
 const tabs = [
   { to: "/", label: "Map", Icon: MapIcon },
   { to: "/report", label: "Report", Icon: CameraIcon },
+  { to: "/learn", label: "Learn", Icon: BookIcon },
   { to: "/leaderboard", label: "Ranks", Icon: TrophyIcon },
   { to: "/profile", label: "Profile", Icon: UserIcon },
 ];

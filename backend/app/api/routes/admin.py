@@ -11,6 +11,7 @@ from app.api.deps import get_current_admin
 from app.services.cloudinary import upload_image
 from app.services.images import read_photo
 from app.services.points import award_if_due
+from app.services.progress import award_challenges
 
 # Every route here needs a signed-in administrator.
 router = APIRouter(dependencies=[Depends(get_current_admin)])
@@ -118,6 +119,7 @@ def update_status(report_id: int, body: StatusUpdate, db: Session = Depends(get_
     set_status(report, body.status)
     if body.status != "pending":
         award_if_due(report)
+        award_challenges(db, report.user)
     db.commit()
     return {"id": report_id, "status": report.status}
 
@@ -139,5 +141,6 @@ async def resolve_with_photo(
     report.resolution_note = note
     report.resolution_seen = False
     award_if_due(report)
+    award_challenges(db, report.user)
     db.commit()
     return {"id": report_id, "status": report.status, "resolved_image_url": report.resolved_image_url}
