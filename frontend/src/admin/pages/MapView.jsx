@@ -1,5 +1,7 @@
+import { useData } from "../../hooks/useData";
+import LoadError from "../../components/common/LoadError";
 import Loading from "../../components/common/Loading";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../../services/api";
@@ -7,16 +9,12 @@ import { CATEGORIES, color } from "../../constants";
 
 const KEYS = Object.keys(CATEGORIES);
 
-export default function MapView() {
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("");
+const loadReports = () => api.get("/admin/reports", { params: { limit: 500 } });
 
-  useEffect(() => {
-    api.get("/admin/reports", { params: { limit: 500 } })
-      .then((r) => setReports(r.data))
-      .finally(() => setLoading(false));
-  }, []);
+export default function MapView() {
+  const { data, error, loading, reload } = useData(loadReports);
+  const reports = data ?? [];
+  const [filter, setFilter] = useState("");
 
   const visible = filter ? reports.filter((r) => r.category === filter) : reports;
 
@@ -49,7 +47,9 @@ export default function MapView() {
 
       {/* Map */}
       <div className="flex-1 min-h-0 rounded-lg overflow-hidden border-2 border-ink shadow-sign" style={{ height: "calc(100vh - 280px)" }}>
-        {loading ? (
+        {error ? (
+          <LoadError error={error} what="the map" onRetry={reload} className="m-8" />
+        ) : loading ? (
           <Loading text="Loading the map" className="h-full" />
         ) : (
           <MapContainer

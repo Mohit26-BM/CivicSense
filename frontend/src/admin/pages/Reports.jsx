@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useData } from "../../hooks/useData";
+import LoadError from "../../components/common/LoadError";
+import { useCallback, useState } from "react";
 import api, { resolveReport } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 import { CONFIDENT, errorMessage, sizeText } from "../../constants";
@@ -13,25 +15,20 @@ const CATEGORIES = ["pothole", "waste_dumping", "broken_infrastructure", "waterl
 const STATUSES = ["pending", "acknowledged", "resolved"];
 
 export default function Reports() {
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [search, setSearch] = useState("");
   const [updating, setUpdating] = useState(null);
   const toast = useToast();
 
-  const fetchReports = () => {
-    setLoading(true);
+  const load = useCallback(() => {
     const params = {};
     if (statusFilter) params.status = statusFilter;
     if (categoryFilter) params.category = categoryFilter;
-    api.get("/admin/reports", { params })
-      .then((r) => setReports(r.data))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => { fetchReports(); }, [statusFilter, categoryFilter]);
+    return api.get("/admin/reports", { params });
+  }, [statusFilter, categoryFilter]);
+  const { data, error, loading, reload, setData: setReports } = useData(load);
+  const reports = data ?? [];
 
   const apply = (id, changes) =>
     setReports((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
@@ -106,6 +103,8 @@ export default function Reports() {
           {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
         </select>
       </div>
+
+      {error && <LoadError error={error} what="reports" onRetry={reload} className="" />}
 
       {/* Table */}
       <div className="card overflow-hidden">

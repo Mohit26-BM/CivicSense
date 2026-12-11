@@ -1,6 +1,8 @@
+import { useData } from "../hooks/useData";
+import LoadError from "../components/common/LoadError";
 import { SkeletonList } from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getMyReports, markResolutionsSeen } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -15,28 +17,25 @@ const STATUS_COLORS = {
 export default function Profile() {
   const { user, logout, refreshUser } = useAuth();
   const toast = useToast();
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, error, loading, reload } = useData(getMyReports);
+  const reports = data ?? [];
 
   useEffect(() => {
     refreshUser().catch(() => {});
-    getMyReports()
-      .then((res) => {
-        setReports(res.data);
-        // The fixes are on screen now, so clear the badge.
-        if (res.data.some((r) => r.status === "resolved")) {
-          markResolutionsSeen().then(refreshUser).catch(() => {});
-        }
-      })
-      .catch(() => toast("Could not load your reports", "error"))
-      .finally(() => setLoading(false));
-  }, []);
+  }, [refreshUser]);
+
+  // The fixes are on screen now, so clear the badge.
+  useEffect(() => {
+    if (data?.some((r) => r.status === "resolved")) {
+      markResolutionsSeen().then(refreshUser).catch(() => {});
+    }
+  }, [data, refreshUser]);
 
   const totalPoints = user?.points ?? 0;
 
   return (
     <div className="pb-24">
-      <PageHeader title={user?.username} subtitle={`${reports.length} reports submitted`} />
+      <PageHeader title={user?.username} subtitle={data ? `${reports.length} reports submitted` : ""} />
       <div className="px-4 pt-4">
         {/* Points shown like a number plate */}
         <div className="bg-signal border-2 border-ink rounded-lg shadow-sign px-4 py-3 flex items-center justify-between">
@@ -50,6 +49,8 @@ export default function Profile() {
 
         {loading ? (
           <SkeletonList picture />
+        ) : error ? (
+          <LoadError error={error} what="your reports" onRetry={reload} className="" />
         ) : reports.length === 0 ? (
           <div className="text-center py-12">
             <svg className="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

@@ -1,5 +1,6 @@
+import { useData } from "../../hooks/useData";
+import LoadError from "../../components/common/LoadError";
 import Loading from "../../components/common/Loading";
-import { useEffect, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   ScatterChart, Scatter, ReferenceLine,
@@ -7,22 +8,13 @@ import {
 import api from "../../services/api";
 import { CONFIDENT } from "../../constants";
 
-export default function Analytics() {
-  const [reports, setReports] = useState([]);
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+const loadReports = () => api.get("/admin/reports", { params: { limit: 500 } });
 
-  useEffect(() => {
-    Promise.all([
-      api.get("/admin/reports", { params: { limit: 500 } }),
-      api.get("/admin/stats"),
-    ]).then(([r, s]) => {
-      setReports(r.data);
-      setStats(s.data);
-    }).finally(() => setLoading(false));
-  }, []);
+export default function Analytics() {
+  const { data: reports, error, loading, reload } = useData(loadReports);
 
   if (loading) return <Loading text="Crunching the numbers" className="h-full" />;
+  if (error) return <LoadError error={error} what="analytics" onRetry={reload} className="m-8" />;
 
   // Confidence histogram buckets
   const buckets = Array.from({ length: 10 }, (_, i) => ({

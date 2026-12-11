@@ -1,5 +1,6 @@
+import { useData } from "../../hooks/useData";
+import LoadError from "../../components/common/LoadError";
 import Loading from "../../components/common/Loading";
-import { useEffect, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, PieChart, Pie, Cell, Legend,
@@ -19,15 +20,13 @@ function StatCard({ label, value, sub, color = "text-gray-900" }) {
   );
 }
 
-export default function Overview() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+const loadStats = () => api.get("/admin/stats");
 
-  useEffect(() => {
-    api.get("/admin/stats").then((r) => setStats(r.data)).finally(() => setLoading(false));
-  }, []);
+export default function Overview() {
+  const { data: stats, error, loading, reload } = useData(loadStats);
 
   if (loading) return <Loading text="Loading the dashboard" className="h-full" />;
+  if (error) return <LoadError error={error} what="the dashboard" onRetry={reload} className="m-8" />;
 
   const { totals, by_category, by_status, daily } = stats;
 

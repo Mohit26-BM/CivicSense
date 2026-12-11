@@ -1,6 +1,7 @@
+import { useData } from "../hooks/useData";
+import LoadError from "../components/common/LoadError";
 import { SkeletonList } from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
-import { useEffect, useState } from "react";
 import { getLeaderboard } from "../services/api";
 
 function RankBadge({ rank }) {
@@ -12,15 +13,11 @@ function RankBadge({ rank }) {
   );
 }
 
-export default function Leaderboard() {
-  const [entries, setEntries] = useState([]);
-  const [loading, setLoading] = useState(true);
+const loadLeaderboard = () => getLeaderboard({ limit: 20 });
 
-  useEffect(() => {
-    getLeaderboard({ limit: 20 })
-      .then((res) => setEntries(res.data))
-      .finally(() => setLoading(false));
-  }, []);
+export default function Leaderboard() {
+  const { data, error, loading, reload } = useData(loadLeaderboard);
+  const entries = data ?? [];
 
   return (
     <div className="pb-24">
@@ -29,6 +26,8 @@ export default function Leaderboard() {
       <div className="p-4">
         {loading ? (
           <SkeletonList rows={5} />
+        ) : error ? (
+          <LoadError error={error} what="the leaderboard" onRetry={reload} className="" />
         ) : entries.length === 0 ? (
           <div className="text-center py-16">
             <svg className="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

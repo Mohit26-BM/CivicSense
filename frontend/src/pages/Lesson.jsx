@@ -1,6 +1,8 @@
+import { useData } from "../hooks/useData";
+import LoadError from "../components/common/LoadError";
 import Loading from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getLesson, submitQuiz } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -9,19 +11,14 @@ import { errorMessage } from "../constants";
 
 export default function Lesson() {
   const { id } = useParams();
-  const [lesson, setLesson] = useState(null);
+  const { data: lesson, error, reload } = useData(useCallback(() => getLesson(id), [id]));
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const [sending, setSending] = useState(false);
   const toast = useToast();
   const { refreshUser } = useAuth();
 
-  useEffect(() => {
-    getLesson(id)
-      .then((res) => setLesson(res.data))
-      .catch(() => toast("Could not load the lesson", "error"));
-  }, [id, toast]);
-
+  if (error) return <LoadError error={error} what="this lesson" onRetry={reload} />;
   if (!lesson) return <Loading text="Opening the lesson" />;
 
   const complete = Object.keys(answers).length === lesson.questions.length;

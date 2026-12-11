@@ -1,25 +1,20 @@
+import { useData } from "../hooks/useData";
+import LoadError from "../components/common/LoadError";
 import Loading from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getProgress } from "../services/api";
-import { useToast } from "../context/ToastContext";
 
 export default function Learn() {
-  const [data, setData] = useState(null);
-  const toast = useToast();
-
-  useEffect(() => {
-    getProgress()
-      .then((res) => setData(res.data))
-      .catch(() => toast("Could not load your progress", "error"));
-  }, [toast]);
+  const { data, error, reload } = useData(getProgress);
 
   return (
     <div className="pb-24">
       <PageHeader title="Learn" subtitle="Lessons, weekly challenges and badges" />
 
-      {!data ? (
+      {error ? (
+        <LoadError error={error} what="your progress" onRetry={reload} />
+      ) : !data ? (
         <Loading text="Fetching your progress" />
       ) : (
         <div className="p-4 space-y-6">

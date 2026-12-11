@@ -10,16 +10,19 @@ import Learn from "./pages/Learn";
 import Lesson from "./pages/Lesson";
 import Profile from "./pages/Profile";
 import Login from "./pages/Login";
-import AdminLayout from "./admin/AdminLayout";
-import Overview from "./admin/pages/Overview";
-import Reports from "./admin/pages/Reports";
-import Analytics from "./admin/pages/Analytics";
-import MapView from "./admin/pages/MapView";
 
-// The 3D library is large, so the AR screens load only when opened.
+// Loaded only when opened: the 3D library and the admin charts are large, and
+// most people never need them.
 const SortGame = lazy(() => import("./pages/SortGame"));
 const NearbyAR = lazy(() => import("./pages/NearbyAR"));
-import AfterPhoto from "./pages/AfterPhoto";
+const AfterPhoto = lazy(() => import("./pages/AfterPhoto"));
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const Overview = lazy(() => import("./admin/pages/Overview"));
+const Reports = lazy(() => import("./admin/pages/Reports"));
+const Analytics = lazy(() => import("./admin/pages/Analytics"));
+const MapView = lazy(() => import("./admin/pages/MapView"));
+
+const later = (screen, text) => <Suspense fallback={<Loading text={text} />}>{screen}</Suspense>;
 
 // The server enforces this too; this only keeps others off the screens.
 function AdminOnly({ children }) {
@@ -38,11 +41,11 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Admin — full-width, no mobile shell */}
-      <Route path="/admin" element={<AdminOnly><AdminLayout /></AdminOnly>}>
-        <Route index element={<Overview />} />
-        <Route path="reports" element={<Reports />} />
-        <Route path="analytics" element={<Analytics />} />
-        <Route path="map" element={<MapView />} />
+      <Route path="/admin" element={<AdminOnly>{later(<AdminLayout />, "Opening the dashboard")}</AdminOnly>}>
+        <Route index element={later(<Overview />, "Loading")} />
+        <Route path="reports" element={later(<Reports />, "Loading")} />
+        <Route path="analytics" element={later(<Analytics />, "Loading")} />
+        <Route path="map" element={later(<MapView />, "Loading")} />
       </Route>
 
       {/* Mobile app */}
@@ -55,9 +58,9 @@ function AppRoutes() {
               <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
               <Route path="/report" element={user ? <Report /> : <Navigate to="/login" />} />
               <Route path="/learn" element={user ? <Learn /> : <Navigate to="/login" />} />
-              <Route path="/ar/sort" element={user ? <Suspense fallback={<Loading text="Setting up the game" />}><SortGame /></Suspense> : <Navigate to="/login" />} />
-              <Route path="/ar/nearby" element={user ? <Suspense fallback={<Loading text="Opening the view" />}><NearbyAR /></Suspense> : <Navigate to="/login" />} />
-              <Route path="/after/:id" element={<AdminOnly><AfterPhoto /></AdminOnly>} />
+              <Route path="/ar/sort" element={user ? later(<SortGame />, "Setting up the game") : <Navigate to="/login" />} />
+              <Route path="/ar/nearby" element={user ? later(<NearbyAR />, "Opening the view") : <Navigate to="/login" />} />
+              <Route path="/after/:id" element={<AdminOnly>{later(<AfterPhoto />, "Opening the camera")}</AdminOnly>} />
               <Route path="/learn/:id" element={user ? <Lesson /> : <Navigate to="/login" />} />
               <Route path="/leaderboard" element={user ? <Leaderboard /> : <Navigate to="/login" />} />
               <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
