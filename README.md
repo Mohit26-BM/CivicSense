@@ -31,7 +31,8 @@ CivicSense/
 
 - **Architecture:** EfficientNet-B0 with replaced classifier head
 - **Classes:** pothole, waste_dumping, broken_infrastructure, waterlogging, road_infrastructure, other
-- **Test accuracy:** 91.9% (91 of 99 held-out images). The images come from the same web searches as the training set, so accuracy on phone photos is untested
+- **Test accuracy:** 93.9% (93 of 99 held-out images). The images come from the same web searches as the training set, so accuracy on phone photos is untested
+- **Extra "other" images:** 363 surface and pattern photos from the [Describable Textures Dataset](https://www.robots.ox.ac.uk/~vgg/data/dtd/), listed in `ml/extra_negatives.csv`, so that plain walls and surfaces are not reported as issues. That dataset is for research purposes only: retrain without it for any commercial use. The images are not in this repository
 - **Training:** 20 epochs, AdamW + CosineAnnealingLR, class-weighted CrossEntropyLoss
 - **Dataset:** 623 images collected via BingImageCrawler, manually reviewed, 70/15/15 split
 
