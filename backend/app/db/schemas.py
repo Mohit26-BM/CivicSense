@@ -63,6 +63,8 @@ class ReportOut(BaseModel):
     points_awarded: int
     created_at: datetime
     confirmations: int
+    length_cm: Optional[int]
+    width_cm: Optional[int]
     resolved_image_url: Optional[str]
     resolution_note: Optional[str]
     resolved_at: Optional[datetime]

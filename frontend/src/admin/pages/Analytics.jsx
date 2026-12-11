@@ -4,6 +4,7 @@ import {
   ScatterChart, Scatter, ReferenceLine,
 } from "recharts";
 import api from "../../services/api";
+import { CONFIDENT } from "../../constants";
 
 export default function Analytics() {
   const [reports, setReports] = useState([]);
@@ -29,7 +30,7 @@ export default function Analytics() {
   }));
 
   // Low confidence reports
-  const lowConf = reports.filter((r) => r.confidence < 0.6);
+  const lowConf = reports.filter((r) => r.confidence < CONFIDENT);
 
   // City breakdown
   const cityMap = {};
@@ -61,7 +62,7 @@ export default function Analytics() {
               <XAxis dataKey="range" tick={{ fontSize: 10 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <ReferenceLine x="60–70%" stroke="#ef4444" strokeDasharray="4 2" label={{ value: "60% threshold", fontSize: 10, fill: "#ef4444" }} />
+              <ReferenceLine x="80–90%" stroke="#ef4444" strokeDasharray="4 2" label={{ value: "80% threshold", fontSize: 10, fill: "#ef4444" }} />
               <Bar dataKey="count" fill="#16a34a" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -88,7 +89,7 @@ export default function Analytics() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-sm font-semibold text-gray-700">Low Confidence Reports</p>
-            <p className="text-xs text-gray-400 mt-0.5">Reports where model confidence &lt; 60% — may need manual review</p>
+            <p className="text-xs text-gray-400 mt-0.5">Reports where model confidence &lt; 80% — may need manual review</p>
           </div>
           <span className="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded font-medium">
             {lowConf.length} flagged

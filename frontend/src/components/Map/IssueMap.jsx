@@ -3,7 +3,9 @@ import { useGeolocation } from "../../hooks/useGeolocation";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
-import { color, label } from "../../constants";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { color, label, sizeText } from "../../constants";
 
 // Fix default marker icons broken by Vite bundling
 delete L.Icon.Default.prototype._getIconUrl;
@@ -39,6 +41,7 @@ function RecenterOnUser() {
 }
 
 export default function IssueMap({ reports }) {
+  const { user } = useAuth();
   return (
     <MapContainer
       center={[20.5937, 78.9629]}
@@ -59,6 +62,10 @@ export default function IssueMap({ reports }) {
             {r.description && <p className="text-xs text-gray-500">{r.description}</p>}
             <p className="text-xs text-gray-400 mt-1">Status: {r.status}</p>
             {r.confirmations > 0 && <p className="text-xs text-gray-400">Confirmed by {r.confirmations}</p>}
+            {r.length_cm && <p className="text-xs text-gray-600">{sizeText(r)}</p>}
+            {user?.is_admin && r.status !== "resolved" && (
+              <Link to={`/after/${r.id}`} className="block mt-1 text-xs font-semibold">Take the after photo here</Link>
+            )}
             {r.resolved_image_url && (
               <>
                 <p className="text-xs font-semibold text-primary-700 mt-2">After the fix</p>

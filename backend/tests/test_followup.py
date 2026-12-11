@@ -56,7 +56,7 @@ def resolve(client, headers, **data):
 
 def test_resolving_with_a_photo_tells_the_reporter(client, user, admin, model_says):
     model_says["confidence"] = 0.3
-    report(client, user)
+    report(client, user, category="pothole")
     assert resolve(client, user).status_code == 403
     assert resolve(client, admin, note="Patched on Monday").status_code == 200
 

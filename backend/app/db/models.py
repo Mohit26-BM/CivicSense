@@ -73,6 +73,9 @@ class Report(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
+    # Measured with AR by the reporter, if their phone can
+    length_cm = Column(Integer, nullable=True)
+    width_cm = Column(Integer, nullable=True)
     # Set when an administrator shows the issue was fixed
     resolved_image_url = Column(String, nullable=True)
     resolution_note = Column(Text, nullable=True)

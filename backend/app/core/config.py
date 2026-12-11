@@ -47,8 +47,9 @@ class Settings(BaseSettings):
     NEARBY_M: int = 50
     CONFIRM_M: int = 100
     MAX_CONFIRMATIONS_PER_DAY: int = 20
-    # Below this, points wait until an admin acknowledges the report.
-    CONFIDENT: float = 0.6
+    # Below this the app does not claim to know what the photo shows: the user
+    # names the issue, and points wait until an admin acknowledges it.
+    CONFIDENT: float = 0.8
 
     @field_validator("SECRET_KEY")
     @classmethod

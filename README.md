@@ -145,7 +145,8 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 ## Rules
 
 - A photo can be reported once. Location data inside the file is removed before it is stored.
-- 10 points at once when the model is confident and you keep its category; otherwise when an administrator acknowledges the report.
+- Below 80% confidence the app says it cannot identify the photo, and you name the issue yourself.
+- 10 points at once when the model is at least 80% confident and you keep its category; otherwise when an administrator acknowledges the report.
 - "Other" earns no points. At most 20 reports a day.
 - If the same kind of issue is already reported within 50 m, the app offers to confirm it instead: 2 points, once per report, while you are at the spot. Location comes from the phone and can be faked.
 - When an issue is fixed with an after photo, the reporter sees a badge and the photo on their profile.
@@ -163,6 +164,8 @@ Weekly challenges start on Monday (Indian time): 3 accepted reports (+15), 2 con
 ## AR (Android)
 
 - **Sort the waste** (Learn tab): in Chrome on a phone with Google Play Services for AR, place three bins on the floor and sort 10 items. Other phones play it over the camera view.
+- **Measure** (Report screen): tap two points for length and two more for width; the size is saved with the report. Estimates only.
+- **Same-spot after photo** (admins, from a map pin or Look around): the original photo is shown faintly over the camera as a guide.
 - **Look around** (Map tab): reports within 200 m appear as labels over the camera, using GPS and the compass. Both are rough.
 
 Phones only allow the camera, sensors and AR over HTTPS. With the backend running:

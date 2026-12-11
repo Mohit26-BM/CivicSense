@@ -68,7 +68,7 @@ def test_three_accepted_reports_finish_the_challenge(client, user, model_says):
 def test_unaccepted_reports_do_not_count(client, user, model_says):
     model_says["confidence"] = 0.2
     for shade in (10, 90, 170):
-        report(client, user, image=photo((shade, 0, 0)))
+        report(client, user, image=photo((shade, 0, 0)), category="pothole")
     challenge = {c["id"]: c for c in progress(client, user)["challenges"]}["report3"]
     assert challenge["progress"] == 0 and points(client, user) == 0
 

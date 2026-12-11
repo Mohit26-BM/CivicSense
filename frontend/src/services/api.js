@@ -64,6 +64,8 @@ export const getLesson = (id) => api.get(`/learn/lessons/${id}`);
 
 export const submitQuiz = (id, answers) => api.post(`/learn/lessons/${id}/quiz`, { answers });
 
+export const getReport = (id) => api.get(`/reports/${id}`);
+
 // --- Classification (preview before submit) ---
 export const classifyImage = (formData) =>
   api.post("/classify/", formData, {

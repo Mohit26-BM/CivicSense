@@ -4,7 +4,8 @@ import { getNearby } from "../services/api";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { useCameraStream } from "../hooks/useCameraStream";
 import { bearingDegrees, cameraHeading, distanceMetres, smoothHeading, turnTo } from "../ar/geo";
-import { color, label } from "../constants";
+import { useAuth } from "../context/AuthContext";
+import { color, label, sizeText } from "../constants";
 
 const RADIUS_M = 200;
 const FIELD_OF_VIEW = 50; // roughly what a phone shows across, held upright
@@ -28,6 +29,7 @@ function useHeading(active) {
 }
 
 export default function NearbyAR() {
+  const { user } = useAuth();
   const [started, setStarted] = useState(false);
   const [reports, setReports] = useState(null);
   const [failedToLoad, setFailedToLoad] = useState(false);
@@ -143,6 +145,10 @@ export default function NearbyAR() {
             <p className="text-xs text-gray-500">
               {Math.round(detail.metres)} m · confirmed by {detail.confirmations} · {detail.status}
             </p>
+            {detail.length_cm && <p className="text-xs text-gray-600">{sizeText(detail)}</p>}
+            {user?.is_admin && (
+              <Link to={`/after/${detail.id}`} className="text-xs font-semibold underline">Take the after photo</Link>
+            )}
           </div>
           <button type="button" onClick={() => setSelected(null)} className="self-start text-xs text-gray-500">
             Close

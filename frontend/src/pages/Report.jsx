@@ -1,5 +1,5 @@
 import PageHeader from "../components/common/PageHeader";
-import { useState, useRef } from "react";
+import { lazy, Suspense, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { classifyImage, submitReport } from "../services/api";
 import NearbyReports from "../components/NearbyReports";
@@ -7,6 +7,9 @@ import { useGeolocation } from "../hooks/useGeolocation";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
 import { CATEGORIES, CONFIDENT, errorMessage, label } from "../constants";
+
+// Brings in the 3D library, so it loads only when a photo has been chosen.
+const ArMeasure = lazy(() => import("../components/ArMeasure"));
 
 export default function Report() {
   const navigate = useNavigate();
@@ -21,6 +24,7 @@ export default function Report() {
   const [classifying, setClassifying] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [category, setCategory] = useState("");
+  const [size, setSize] = useState(null);
   const toast = useToast();
   const { refreshUser } = useAuth();
 
@@ -30,6 +34,7 @@ export default function Report() {
     setImageFile(file);
     setClassification(null);
     setCategory("");
+    setSize(null);
     setPreview(URL.createObjectURL(file));
     setClassifying(true);
     const fd = new FormData();
@@ -37,8 +42,11 @@ export default function Report() {
     try {
       const res = await classifyImage(fd);
       setClassification(res.data);
-      setCategory(res.data.category);
-      toast(`Detected: ${label(res.data.category)}`, "info");
+      // Say nothing the model is not sure of.
+      if (res.data.confidence >= CONFIDENT) {
+        setCategory(res.data.category);
+        toast(`Detected: ${label(res.data.category)}`, "info");
+      }
     } catch (err) {
       toast(errorMessage(err, "Could not classify image"), "error");
     } finally {
@@ -55,6 +63,10 @@ export default function Report() {
     fd.append("longitude", location.lng);
     fd.append("description", description);
     if (category) fd.append("category", category);
+    if (size) {
+      fd.append("length_cm", size.length_cm);
+      if (size.width_cm) fd.append("width_cm", size.width_cm);
+    }
     try {
       const { data } = await submitReport(fd);
       toast(
@@ -120,21 +132,34 @@ export default function Report() {
         )}
         {classification && !classifying && (
           <div className="card px-4 py-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Detected issue</p>
-              <p className="text-xs text-gray-500">
-                Confidence {(classification.confidence * 100).toFixed(0)}%
-              </p>
-            </div>
+            {classification.confidence >= CONFIDENT ? (
+              <div className="flex items-center justify-between">
+                <p className="font-display uppercase tracking-wider text-sm font-bold">Looks like</p>
+                <p className="text-xs text-gray-500">Confidence {(classification.confidence * 100).toFixed(0)}%</p>
+              </div>
+            ) : (
+              <div role="status">
+                <p className="font-display uppercase tracking-wider text-base font-bold text-yellow-800">
+                  I can't identify an issue here
+                </p>
+                <p className="text-xs text-gray-600">
+                  Try a closer, well-lit photo. If there is a problem in it, choose what it is.
+                </p>
+              </div>
+            )}
             <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Issue category">
+              {!category && <option value="">Choose...</option>}
               {Object.keys(CATEGORIES).map((key) => (
                 <option key={key} value={key}>{label(key)}</option>
               ))}
             </select>
-            {classification.confidence < CONFIDENT && (
-              <p className="text-xs text-yellow-700">The app is not sure. Please check the category.</p>
-            )}
           </div>
+        )}
+
+        {classification && !classifying && (
+          <Suspense fallback={null}>
+            <ArMeasure size={size} onSize={setSize} />
+          </Suspense>
         )}
 
         {classification && !classifying && <NearbyReports location={location} category={category} />}
@@ -174,7 +199,7 @@ export default function Report() {
 
         <button
           onClick={handleSubmit}
-          disabled={!imageFile || !location || submitting}
+          disabled={!imageFile || !location || submitting || classifying || (classification && !category)}
           className="btn-primary"
         >
           {submitting ? "Submitting..." : "Submit Report"}

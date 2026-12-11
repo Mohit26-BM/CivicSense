@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import api, { resolveReport } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
-import { errorMessage } from "../../constants";
+import { CONFIDENT, errorMessage, sizeText } from "../../constants";
 
 const STATUS_STYLES = {
   pending:      "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -147,9 +147,12 @@ export default function Reports() {
                     <td className="px-4 py-3">
                       <img src={r.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" />
                     </td>
-                    <td className="px-4 py-3 font-medium text-gray-800 capitalize">{r.category.replace(/_/g, " ")}</td>
+                    <td className="px-4 py-3 font-medium text-gray-800 capitalize">
+                      {r.category.replace(/_/g, " ")}
+                      {r.length_cm && <span className="block text-xs text-gray-500 normal-case">{sizeText(r)}</span>}
+                    </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-semibold ${r.confidence < 0.6 ? "text-red-500" : "text-gray-700"}`}>
+                      <span className={`text-xs font-semibold ${r.confidence < CONFIDENT ? "text-red-500" : "text-gray-700"}`}>
                         {r.confidence ? `${(r.confidence * 100).toFixed(1)}%` : "—"}
                       </span>
                     </td>

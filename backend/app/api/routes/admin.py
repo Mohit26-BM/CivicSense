@@ -92,6 +92,8 @@ def get_all_reports(
             "longitude": r.Report.longitude,
             "points_awarded": r.Report.points_awarded,
             "confirmations": r.Report.confirmations,
+            "length_cm": r.Report.length_cm,
+            "width_cm": r.Report.width_cm,
             "resolved_image_url": r.Report.resolved_image_url,
             "resolution_note": r.Report.resolution_note,
             "created_at": str(r.Report.created_at),

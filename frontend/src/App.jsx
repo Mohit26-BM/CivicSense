@@ -18,6 +18,7 @@ import MapView from "./admin/pages/MapView";
 // The 3D library is large, so the AR screens load only when opened.
 const SortGame = lazy(() => import("./pages/SortGame"));
 const NearbyAR = lazy(() => import("./pages/NearbyAR"));
+import AfterPhoto from "./pages/AfterPhoto";
 
 // The server enforces this too; this only keeps others off the screens.
 function AdminOnly({ children }) {
@@ -28,7 +29,8 @@ function AdminOnly({ children }) {
 
 function AppRoutes() {
   const { user, loading } = useAuth();
-  const fullScreen = useLocation().pathname.startsWith("/ar/");
+  const { pathname } = useLocation();
+  const fullScreen = pathname.startsWith("/ar/") || pathname.startsWith("/after/");
 
   if (loading) return <p className="p-8 text-sm text-gray-400">Loading...</p>;
 
@@ -54,6 +56,7 @@ function AppRoutes() {
               <Route path="/learn" element={user ? <Learn /> : <Navigate to="/login" />} />
               <Route path="/ar/sort" element={user ? <Suspense fallback={<p className="p-8 text-sm text-gray-400">Loading...</p>}><SortGame /></Suspense> : <Navigate to="/login" />} />
               <Route path="/ar/nearby" element={user ? <Suspense fallback={<p className="p-8 text-sm text-gray-400">Loading...</p>}><NearbyAR /></Suspense> : <Navigate to="/login" />} />
+              <Route path="/after/:id" element={<AdminOnly><AfterPhoto /></AdminOnly>} />
               <Route path="/learn/:id" element={user ? <Lesson /> : <Navigate to="/login" />} />
               <Route path="/leaderboard" element={user ? <Leaderboard /> : <Navigate to="/login" />} />
               <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />

@@ -8,8 +8,14 @@ export const CATEGORIES = {
   other: { label: "Other (not a civic issue)", color: "#6b7280" },
 };
 
-// Below this the app asks the user to check the category (matches the backend).
-export const CONFIDENT = 0.6;
+// Below this the app says it cannot tell, and the user names it (matches the backend).
+export const CONFIDENT = 0.8;
+
+export const sizeText = ({ length_cm, width_cm }) => {
+  const show = (cm) => (cm >= 100 ? `${(cm / 100).toFixed(1)} m` : `${cm} cm`);
+  if (!length_cm) return "";
+  return width_cm ? `About ${show(length_cm)} × ${show(width_cm)}` : `About ${show(length_cm)} long`;
+};
 
 export const label = (category) => CATEGORIES[category]?.label ?? category;
 export const color = (category) => CATEGORIES[category]?.color ?? CATEGORIES.other.color;

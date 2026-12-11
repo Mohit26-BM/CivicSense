@@ -93,7 +93,7 @@ def test_same_photo_cannot_earn_twice(client, user, admin):
 
 def test_unsure_reports_earn_points_only_after_acknowledgement(client, user, admin, model_says):
     model_says["confidence"] = 0.3
-    assert report(client, user).json()["points_awarded"] == 0
+    assert report(client, user, category="pothole").json()["points_awarded"] == 0
     assert points(client, user) == 0
     for status in ["acknowledged", "resolved", "pending"]:
         client.patch("/api/admin/reports/1/status", json={"status": status}, headers=admin)
@@ -116,3 +116,16 @@ def test_daily_limit(client, user, monkeypatch):
     monkeypatch.setattr("app.core.config.settings.MAX_REPORTS_PER_DAY", 2)
     codes = [report(client, user, image=photo((i, 0, 0))).status_code for i in (10, 90, 170)]
     assert codes == [200, 200, 429]
+
+
+def test_an_unsure_model_claims_nothing(client, user, model_says):
+    model_says["confidence"] = 0.79
+    refused = report(client, user)
+    assert refused.status_code == 422 and "could not identify" in refused.json()["detail"]
+    assert report(client, user, category="pothole").status_code == 200
+
+
+def test_size_is_stored_and_checked(client, user):
+    assert report(client, user, length_cm="0").status_code == 422
+    body = report(client, user, length_cm="80", width_cm="45").json()
+    assert (body["length_cm"], body["width_cm"]) == (80, 45)

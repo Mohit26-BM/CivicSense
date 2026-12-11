@@ -28,6 +28,8 @@ async def create_report(
     category: Optional[str] = Form(None),
     description: Optional[str] = Form(None, max_length=1000),
     address: Optional[str] = Form(None, max_length=255),
+    length_cm: Optional[int] = Form(None, ge=1, le=10_000),
+    width_cm: Optional[int] = Form(None, ge=1, le=10_000),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -44,6 +46,9 @@ async def create_report(
         raise HTTPException(status_code=409, detail="This photo has already been reported")
 
     result = classifier.predict(image_bytes)
+    sure = result["confidence"] >= settings.CONFIDENT
+    if not sure and not category:
+        raise HTTPException(status_code=422, detail="We could not identify this. Choose what it shows.")
     chosen = category or result["category"]
 
     report = Report(
@@ -57,13 +62,15 @@ async def create_report(
         latitude=latitude,
         longitude=longitude,
         address=address,
+        length_cm=length_cm,
+        width_cm=width_cm,
         points_awarded=0,
     )
     report.user = current_user
     db.add(report)
 
     # Points at once only when the model is sure and the user agrees with it.
-    if chosen == result["category"] and result["confidence"] >= settings.CONFIDENT:
+    if sure and chosen == result["category"]:
         award_if_due(report)
         award_challenges(db, current_user)
 
