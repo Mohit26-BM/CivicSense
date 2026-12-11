@@ -1,3 +1,4 @@
+import { Spinner } from "../components/common/Loading";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { register as apiRegister } from "../services/api";
@@ -101,7 +102,11 @@ export default function Login() {
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary mt-2">
-            {loading ? "Please wait..." : mode === "login" ? "Sign In" : "Create Account"}
+            {loading ? (
+              <span className="inline-flex items-center gap-3">
+                <Spinner /> {mode === "login" ? "Signing in" : "Creating account"}
+              </span>
+            ) : mode === "login" ? "Sign In" : "Create Account"}
           </button>
         </form>
 

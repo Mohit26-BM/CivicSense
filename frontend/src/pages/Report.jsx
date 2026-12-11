@@ -1,3 +1,4 @@
+import { Spinner } from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
 import { lazy, Suspense, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -109,7 +110,17 @@ export default function Report() {
           className="relative border-4 border-dashed border-ink/40 rounded-lg h-56 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-white hover:bg-signal/10 transition"
         >
           {preview ? (
-            <img src={preview} alt="preview" className="w-full h-full object-cover" />
+            <>
+              <img src={preview} alt="preview" className="w-full h-full object-cover" />
+              {classifying && (
+                <div role="status" className="absolute inset-0 bg-ink/40">
+                  <span className="scan-line" aria-hidden="true" />
+                  <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink text-white px-3 py-1.5 font-display uppercase tracking-wider text-sm font-bold">
+                    Analysing photo
+                  </span>
+                </div>
+              )}
+            </>
           ) : (
             <div className="flex flex-col items-center gap-2 text-gray-400">
               <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -124,12 +135,6 @@ export default function Report() {
         <input ref={fileInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
 
         {/* Classification result */}
-        {classifying && (
-          <div className="card px-4 py-3 flex items-center gap-3">
-            <div className="w-4 h-4 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-gray-500">Analysing image...</p>
-          </div>
-        )}
         {classification && !classifying && (
           <div className="card px-4 py-3 space-y-2">
             {classification.confidence >= CONFIDENT ? (
@@ -202,7 +207,11 @@ export default function Report() {
           disabled={!imageFile || !location || submitting || classifying || (classification && !category)}
           className="btn-primary"
         >
-          {submitting ? "Submitting..." : "Submit Report"}
+          {submitting ? (
+            <span className="inline-flex items-center gap-3">
+              <Spinner /> Sending your report
+            </span>
+          ) : "Submit Report"}
         </button>
       </div>
     </div>

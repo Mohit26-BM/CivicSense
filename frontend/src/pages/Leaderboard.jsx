@@ -1,3 +1,4 @@
+import { SkeletonList } from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { getLeaderboard } from "../services/api";
@@ -27,18 +28,7 @@ export default function Leaderboard() {
 
       <div className="p-4">
         {loading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="card px-4 py-3 flex items-center gap-3 animate-pulse">
-                <div className="w-7 h-7 rounded-full bg-gray-200" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3 bg-gray-200 rounded w-1/3" />
-                  <div className="h-2 bg-gray-100 rounded w-1/2" />
-                </div>
-                <div className="h-3 bg-gray-200 rounded w-12" />
-              </div>
-            ))}
-          </div>
+          <SkeletonList rows={5} />
         ) : entries.length === 0 ? (
           <div className="text-center py-16">
             <svg className="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

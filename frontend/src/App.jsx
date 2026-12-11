@@ -1,3 +1,4 @@
+import Loading from "./components/common/Loading";
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -32,7 +33,7 @@ function AppRoutes() {
   const { pathname } = useLocation();
   const fullScreen = pathname.startsWith("/ar/") || pathname.startsWith("/after/");
 
-  if (loading) return <p className="p-8 text-sm text-gray-400">Loading...</p>;
+  if (loading) return <Loading text="Signing you in" className="min-h-screen bg-paper" />;
 
   return (
     <Routes>
@@ -54,8 +55,8 @@ function AppRoutes() {
               <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
               <Route path="/report" element={user ? <Report /> : <Navigate to="/login" />} />
               <Route path="/learn" element={user ? <Learn /> : <Navigate to="/login" />} />
-              <Route path="/ar/sort" element={user ? <Suspense fallback={<p className="p-8 text-sm text-gray-400">Loading...</p>}><SortGame /></Suspense> : <Navigate to="/login" />} />
-              <Route path="/ar/nearby" element={user ? <Suspense fallback={<p className="p-8 text-sm text-gray-400">Loading...</p>}><NearbyAR /></Suspense> : <Navigate to="/login" />} />
+              <Route path="/ar/sort" element={user ? <Suspense fallback={<Loading text="Setting up the game" />}><SortGame /></Suspense> : <Navigate to="/login" />} />
+              <Route path="/ar/nearby" element={user ? <Suspense fallback={<Loading text="Opening the view" />}><NearbyAR /></Suspense> : <Navigate to="/login" />} />
               <Route path="/after/:id" element={<AdminOnly><AfterPhoto /></AdminOnly>} />
               <Route path="/learn/:id" element={user ? <Lesson /> : <Navigate to="/login" />} />
               <Route path="/leaderboard" element={user ? <Leaderboard /> : <Navigate to="/login" />} />

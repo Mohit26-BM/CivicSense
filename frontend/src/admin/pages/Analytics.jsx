@@ -1,3 +1,4 @@
+import Loading from "../../components/common/Loading";
 import { useEffect, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -21,7 +22,7 @@ export default function Analytics() {
     }).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-sm text-gray-400">Loading analytics...</div>;
+  if (loading) return <Loading text="Crunching the numbers" className="h-full" />;
 
   // Confidence histogram buckets
   const buckets = Array.from({ length: 10 }, (_, i) => ({

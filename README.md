@@ -172,7 +172,8 @@ Phones only allow the camera, sensors and AR over HTTPS. With the backend runnin
 
 ```bash
 cd frontend
-npm run dev:phone
+npm run phone        # built app: loads much faster on a phone
+# npm run dev:phone  # while editing, updates as you save
 ```
 
 Join the phone to the same Wi-Fi, open the `https://192.168.x.x:5173` address that is printed, and accept the certificate warning (it is your own computer's certificate). Allow Node.js on private networks if Windows asks. Anyone on that Wi-Fi can reach the app while this runs.

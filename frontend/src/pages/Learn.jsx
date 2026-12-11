@@ -1,3 +1,4 @@
+import Loading from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -19,7 +20,7 @@ export default function Learn() {
       <PageHeader title="Learn" subtitle="Lessons, weekly challenges and badges" />
 
       {!data ? (
-        <p className="p-4 text-sm text-gray-400">Loading...</p>
+        <Loading text="Fetching your progress" />
       ) : (
         <div className="p-4 space-y-6">
           <section className="space-y-2">

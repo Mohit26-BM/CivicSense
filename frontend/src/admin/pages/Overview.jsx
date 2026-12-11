@@ -1,3 +1,4 @@
+import Loading from "../../components/common/Loading";
 import { useEffect, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -26,17 +27,7 @@ export default function Overview() {
     api.get("/admin/stats").then((r) => setStats(r.data)).finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="p-8 space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-100 h-24 animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Loading text="Loading the dashboard" className="h-full" />;
 
   const { totals, by_category, by_status, daily } = stats;
 

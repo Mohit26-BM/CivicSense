@@ -1,3 +1,4 @@
+import Loading from "../components/common/Loading";
 import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -21,7 +22,7 @@ export default function Lesson() {
       .catch(() => toast("Could not load the lesson", "error"));
   }, [id, toast]);
 
-  if (!lesson) return <p className="p-4 text-sm text-gray-400">Loading...</p>;
+  if (!lesson) return <Loading text="Opening the lesson" />;
 
   const complete = Object.keys(answers).length === lesson.questions.length;
 

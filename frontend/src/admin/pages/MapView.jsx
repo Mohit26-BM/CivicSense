@@ -1,3 +1,4 @@
+import Loading from "../../components/common/Loading";
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -49,9 +50,7 @@ export default function MapView() {
       {/* Map */}
       <div className="flex-1 min-h-0 rounded-lg overflow-hidden border-2 border-ink shadow-sign" style={{ height: "calc(100vh - 280px)" }}>
         {loading ? (
-          <div className="h-full bg-gray-100 animate-pulse flex items-center justify-center">
-            <p className="text-sm text-gray-400">Loading map...</p>
-          </div>
+          <Loading text="Loading the map" className="h-full" />
         ) : (
           <MapContainer
             center={[20.5937, 78.9629]}
