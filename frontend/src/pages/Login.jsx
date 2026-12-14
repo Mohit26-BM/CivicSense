@@ -63,7 +63,10 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col bg-paper">
       <div className="bg-ink text-white px-6 pt-12 pb-8">
-        <p className="font-display uppercase tracking-[0.3em] text-sm text-white/70">CivicSense</p>
+        <div className="flex items-center gap-3">
+          <img src="/icons/logo.svg" alt="" className="w-10 h-10" />
+          <p className="font-display uppercase tracking-[0.3em] text-sm text-white/70">Sudhaar</p>
+        </div>
         <h1 className="mt-3 text-5xl font-extrabold leading-[0.95]">
           Spot it.<br />Report it.<br /><span className="text-signal">See it fixed.</span>
         </h1>

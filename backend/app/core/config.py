@@ -10,7 +10,7 @@ LEAKED_KEY_HASH = "0404db2879d136750eecbfa780b97e12c37a0cd0082ed029b0fc24d2edc94
 
 class Settings(BaseSettings):
     # App
-    APP_NAME: str = "CivicSense"
+    APP_NAME: str = "Sudhaar"
     DEBUG: bool = False
 
     # Database

@@ -1,6 +1,6 @@
 {
-  "name": "CivicSense",
-  "short_name": "CivicSense",
+  "name": "Sudhaar",
+  "short_name": "Sudhaar",
   "description": "Report and track civic issues in your city",
   "start_url": "/",
   "display": "standalone",
@@ -17,6 +17,12 @@
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

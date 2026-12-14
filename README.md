@@ -1,4 +1,4 @@
-# CivicSense
+# Sudhaar
 
 A gamified civic issue reporting platform with ML-powered image classification. Citizens photograph civic problems — potholes, waterlogging, broken infrastructure — and the app automatically classifies the issue, pins it on a map, and awards points. Administrators manage reports through a built-in React dashboard.
 
@@ -9,7 +9,7 @@ Built as a student capstone project at Lovely Professional University.
 ## Architecture
 
 ```text
-CivicSense/
+Sudhaar/
 ├── backend/        FastAPI REST API + EfficientNet-B0 inference
 ├── frontend/       React PWA — mobile app + /admin dashboard
 └── ml/             Training pipeline, notebooks, dataset scripts

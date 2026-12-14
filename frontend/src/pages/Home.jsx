@@ -12,7 +12,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen">
-      <PageHeader title="CivicSense" subtitle={reports ? `${reports.length} issues reported` : error ? "Reports unavailable" : "Finding reports..."}>
+      <PageHeader title="Sudhaar" subtitle={reports ? `${reports.length} issues reported` : error ? "Reports unavailable" : "Finding reports..."}>
         <Link to="/ar/nearby" className="block bg-signal text-ink border-2 border-ink rounded-md px-3 py-2 font-display font-bold uppercase tracking-wider shadow-sign-sm">
           Look around
         </Link>

@@ -4,8 +4,8 @@ from app.api.routes import reports, classify, leaderboard, auth, admin, learn
 from app.core.config import settings
 
 app = FastAPI(
-    title="CivicSense API",
-    description="Backend for the CivicSense civic issue reporting platform",
+    title="Sudhaar API",
+    description="Backend for the Sudhaar civic issue reporting platform",
     version="0.1.0",
 )
 
@@ -27,7 +27,7 @@ app.include_router(learn.router, prefix="/api/learn", tags=["learn"])
 
 @app.get("/")
 def root():
-    return {"message": "CivicSense API is running"}
+    return {"message": "Sudhaar API is running"}
 
 
 @app.get("/health")
