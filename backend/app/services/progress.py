@@ -8,10 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ChallengeCompletion, QuizResult, Report, ReportConfirmation, User
 
-LESSONS = {
-    lesson["id"]: lesson
-    for lesson in json.loads((Path(__file__).parent.parent / "content" / "lessons.json").read_text(encoding="utf-8"))
-}
+def load_lessons(name: str) -> dict:
+    path = Path(__file__).parent.parent / "content" / name
+    return {lesson["id"]: lesson for lesson in json.loads(path.read_text(encoding="utf-8"))}
+
+
+LESSONS = load_lessons("lessons.json")
+# The same lessons in Hindi: same ids, questions and answers.
+TRANSLATED = {"hi": load_lessons("lessons_hi.json")}
 PASS_MARK = 0.7
 POINTS_PER_LESSON = 10
 

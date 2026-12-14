@@ -13,6 +13,7 @@ from app.services.progress import (
     LESSONS,
     PASS_MARK,
     POINTS_PER_LESSON,
+    TRANSLATED,
     award_challenges,
     counts,
     week_start,
@@ -29,14 +30,14 @@ def passed_lessons(db: Session, user: User) -> set:
     return {row.lesson_id for row in db.query(QuizResult).filter_by(user_id=user.id)}
 
 
-def find(lesson_id: str) -> dict:
+def find(lesson_id: str, lang: str = "en") -> dict:
     if lesson_id not in LESSONS:
         raise HTTPException(status_code=404, detail="Lesson not found")
-    return LESSONS[lesson_id]
+    return TRANSLATED.get(lang, LESSONS)[lesson_id]
 
 
 @router.get("/progress")
-def progress(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def progress(lang: str = "en", db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     week, since = week_start()
     this_week, total = counts(db, user, since), counts(db, user)
     done = {row.challenge_id for row in db.query(ChallengeCompletion).filter_by(user_id=user.id, week=week)}
@@ -54,14 +55,14 @@ def progress(db: Session = Depends(get_db), user: User = Depends(get_current_use
         "lessons": [
             {"id": key, "title": lesson["title"], "summary": lesson["summary"],
              "questions": len(lesson["questions"]), "passed": key in passed}
-            for key, lesson in LESSONS.items()
+            for key, lesson in TRANSLATED.get(lang, LESSONS).items()
         ],
     }
 
 
 @router.get("/lessons/{lesson_id}")
-def get_lesson(lesson_id: str, user: User = Depends(get_current_user)):
-    lesson = find(lesson_id)
+def get_lesson(lesson_id: str, lang: str = "en", user: User = Depends(get_current_user)):
+    lesson = find(lesson_id, lang)
     return {
         "id": lesson["id"],
         "title": lesson["title"],
@@ -75,10 +76,11 @@ def get_lesson(lesson_id: str, user: User = Depends(get_current_user)):
 def submit_quiz(
     lesson_id: str,
     body: Answers,
+    lang: str = "en",
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    questions = find(lesson_id)["questions"]
+    questions = find(lesson_id, lang)["questions"]
     if len(body.answers) != len(questions):
         raise HTTPException(status_code=422, detail="Answer every question")
 

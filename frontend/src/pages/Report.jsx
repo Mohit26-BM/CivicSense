@@ -8,6 +8,9 @@ import { useGeolocation } from "../hooks/useGeolocation";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
 import { CATEGORIES, CONFIDENT, errorMessage, label } from "../constants";
+import { t } from "../i18n";
+import { save } from "../utils/outbox";
+import { reportForm } from "../components/common/Outbox";
 
 // Brings in the 3D library, so it loads only when a photo has been chosen.
 const ArMeasure = lazy(() => import("../components/ArMeasure"));
@@ -47,7 +50,8 @@ export default function Report() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const toast = useToast();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const [savedForLater, setSavedForLater] = useState(false);
 
   const classify = async (file) => {
     // A newer photo makes an older answer worthless.
@@ -65,7 +69,7 @@ export default function Report() {
       if (data.confidence >= CONFIDENT) setCategory(data.category);
     } catch (err) {
       if (mine !== request.current) return;
-      setClassification({ failed: errorMessage(err, "The photo could not be checked.") });
+      setClassification({ failed: err.response ? errorMessage(err, "The photo could not be checked.") : t("No signal, so the photo cannot be checked now. Choose what it shows and we will send it later.") });
     } finally {
       if (mine === request.current) setClassifying(false);
     }
@@ -84,28 +88,39 @@ export default function Report() {
 
   const handleSubmit = async () => {
     setSubmitting(true);
-    const fd = new FormData();
-    fd.append("image", imageFile);
-    fd.append("latitude", location.lat);
-    fd.append("longitude", location.lng);
-    fd.append("description", description);
-    fd.append("category", category);
-    if (size) {
-      fd.append("length_cm", size.length_cm);
-      if (size.width_cm) fd.append("width_cm", size.width_cm);
-    }
+    const fields = {
+      latitude: location.lat,
+      longitude: location.lng,
+      description,
+      category,
+      length_cm: size?.length_cm,
+      width_cm: size?.width_cm,
+    };
+    const keep = async () => {
+      try {
+        await save(user.id, imageFile, fields);
+        setSavedForLater(true);
+        setSubmitted(true);
+        setTimeout(() => navigate("/"), 2500);
+      } catch {
+        toast(t("Could not save the report on this phone."), "error");
+        setSubmitting(false);
+      }
+    };
+    if (!navigator.onLine) return keep();
     try {
-      const { data } = await submitReport(fd);
+      const { data } = await submitReport(reportForm(imageFile, fields));
       toast(
         data.points_awarded
-          ? `Report submitted: +${data.points_awarded} points`
-          : "Report submitted. Points follow once it is checked.",
+          ? t("Report submitted: +{n} points", { n: data.points_awarded })
+          : t("Report submitted. Points follow once it is checked."),
         "success"
       );
       refreshUser().catch(() => {});
       setSubmitted(true);
       setTimeout(() => navigate("/"), 1500);
     } catch (err) {
+      if (!err.response) return keep(); // the signal dropped
       toast(errorMessage(err, "Failed to submit report. Try again."), "error");
       setSubmitting(false);
     }
@@ -115,29 +130,29 @@ export default function Report() {
     return (
       <div role="status" className="flex flex-col items-center justify-center h-screen gap-4 px-6 pb-24 text-center">
         <div className="hexagon bg-signal w-24 h-20 flex items-center justify-center text-4xl font-bold">✓</div>
-        <p className="font-display uppercase text-2xl font-extrabold">Report submitted</p>
-        <p className="text-sm text-gray-600">Thank you. It will be reviewed.</p>
+        <p className="font-display uppercase text-2xl font-extrabold">{savedForLater ? t("Saved on your phone") : t("Report submitted")}</p>
+        <p className="text-sm text-gray-600">{savedForLater ? t("It will be sent when you have a signal and open the app.") : t("Thank you. It will be reviewed.")}</p>
       </div>
     );
   }
 
   const sure = classification && classification.confidence >= CONFIDENT;
   const missing = !imageFile
-    ? "Start with a photo."
+    ? t("Start with a photo.")
     : classifying
-      ? "Checking your photo..."
+      ? t("Checking your photo...")
       : !category
-        ? "Choose what the photo shows."
+        ? t("Choose what the photo shows.")
         : !location
-          ? "Waiting for your location."
+          ? t("Waiting for your location.")
           : null;
 
   return (
     <div className="pb-24">
-      <PageHeader title="Report an issue" subtitle="Three steps. Under a minute." />
+      <PageHeader title={t("Report an issue")} subtitle={t("Three steps. Under a minute.")} />
 
       <div className="p-4 space-y-6">
-        <Step number={1} title="Photo" done={Boolean(imageFile)}>
+        <Step number={1} title={t("Photo")} done={Boolean(imageFile)}>
           <button
             type="button"
             onClick={() => fileInputRef.current.click()}
@@ -145,17 +160,17 @@ export default function Report() {
           >
             {preview ? (
               <>
-                <img src={preview} alt="Your photo" className="w-full h-full object-cover" />
+                <img src={preview} alt={t("Your photo")} className="w-full h-full object-cover" />
                 {classifying ? (
                   <span role="status" className="absolute inset-0 bg-ink/40">
                     <span className="scan-line" aria-hidden="true" />
                     <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink text-white px-3 py-1.5 font-display uppercase tracking-wider text-sm font-bold">
-                      Analysing photo
+                      {t("Analysing photo")}
                     </span>
                   </span>
                 ) : (
                   <span className="absolute bottom-2 right-2 rounded-md bg-white border-2 border-ink px-3 py-1 font-display uppercase text-sm font-bold">
-                    Retake
+                    {t("Retake")}
                   </span>
                 )}
               </>
@@ -165,8 +180,8 @@ export default function Report() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span className="text-base font-semibold">Tap to take a photo</span>
-                <span className="text-xs">Get close, in good light</span>
+                <span className="text-base font-semibold">{t("Tap to take a photo")}</span>
+                <span className="text-xs">{t("Get close, in good light")}</span>
               </span>
             )}
           </button>
@@ -174,30 +189,30 @@ export default function Report() {
         </Step>
 
         {classification && !classifying && (
-          <Step number={2} title="What is it?" done={Boolean(category)}>
+          <Step number={2} title={t("What is it?")} done={Boolean(category)}>
             <div className="card px-4 py-3 space-y-2">
               {sure ? (
                 <p className="flex justify-between text-sm">
-                  <span className={heading}>Looks like</span>
-                  <span className="text-gray-500">Confidence {(classification.confidence * 100).toFixed(0)}%</span>
+                  <span className={heading}>{t("Looks like")}</span>
+                  <span className="text-gray-500">{t("Confidence {n}%", { n: (classification.confidence * 100).toFixed(0) })}</span>
                 </p>
               ) : (
                 <div role="status">
                   <p className={`${heading} text-yellow-800`}>
-                    {classification.failed ? "Could not check the photo" : "I can't identify an issue here"}
+                    {classification.failed ? t("Could not check the photo") : t("I can't identify an issue here")}
                   </p>
                   <p className="text-xs text-gray-600">
-                    {classification.failed ?? "Try a closer, well-lit photo. If there is a problem in it, choose what it is."}
+                    {classification.failed ?? t("Try a closer, well-lit photo. If there is a problem in it, choose what it is.")}
                   </p>
                   {classification.failed && (
                     <button type="button" onClick={() => classify(imageFile)} className="text-sm font-semibold underline mt-1">
-                      Try again
+                      {t("Try again")}
                     </button>
                   )}
                 </div>
               )}
-              <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Issue category">
-                {!category && <option value="">Choose...</option>}
+              <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("Issue category")}>
+                {!category && <option value="">{t("Choose...")}</option>}
                 {Object.keys(CATEGORIES).map((key) => (
                   <option key={key} value={key}>{label(key)}</option>
                 ))}
@@ -210,18 +225,18 @@ export default function Report() {
         )}
 
         {imageFile && !classifying && category && (
-          <Step number={3} title="Send">
+          <Step number={3} title={t("Send")}>
             <NearbyReports location={location} category={category} />
 
             <label className="block">
               <span className={`${heading} block mb-1`}>
-                Description <span className="text-gray-400">(optional)</span>
+                {t("Description")} <span className="text-gray-400">{t("(optional)")}</span>
               </span>
               <textarea
                 className="input resize-none"
                 rows={3}
                 maxLength={1000}
-                placeholder="What should people know?"
+                placeholder={t("What should people know?")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -231,8 +246,8 @@ export default function Report() {
               {location
                 ? `📍 ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}`
                 : locationError
-                  ? "Location is blocked. Allow it for this site, then reopen this screen."
-                  : "📍 Finding your location..."}
+                  ? t("Location is blocked. Allow it for this site, then reopen this screen.")
+                  : t("📍 Finding your location...")}
             </p>
           </Step>
         )}
@@ -241,11 +256,11 @@ export default function Report() {
           <button type="button" onClick={handleSubmit} disabled={Boolean(missing) || submitting} className="btn-primary">
             {submitting ? (
               <span className="inline-flex items-center gap-3">
-                <Spinner /> Sending your report
+                <Spinner /> {t("Sending your report")}
               </span>
-            ) : "Submit Report"}
+            ) : t("Submit Report")}
           </button>
-          <p className="text-xs text-center text-gray-500">{missing ?? "A clear photo of a real issue earns 10 points."}</p>
+          <p className="text-xs text-center text-gray-500">{missing ?? t("A clear photo of a real issue earns 10 points.")}</p>
         </div>
       </div>
     </div>

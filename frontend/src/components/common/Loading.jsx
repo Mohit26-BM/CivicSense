@@ -1,5 +1,6 @@
 // One look for every wait in the app.
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 
 // Don't flash a loader for something that arrives almost at once.
 function useDelayed(ms = 150) {
@@ -12,7 +13,7 @@ function useDelayed(ms = 150) {
 }
 
 // For a whole screen or panel: a pin travelling along a road.
-export default function Loading({ text = "Loading", className = "py-20" }) {
+export default function Loading({ text = t("Loading"), className = "py-20" }) {
   if (!useDelayed()) return null;
   return (
     <div role="status" className={`flex flex-col items-center justify-center gap-4 ${className}`}>

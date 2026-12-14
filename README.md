@@ -142,7 +142,9 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | GET | `/api/admin/stats` | admin | Totals for the dashboard |
 | GET | `/api/admin/reports` | admin | Reports with reporter details, department and priority (`sort`, `department`) |
 | GET | `/api/admin/departments` | admin | Department names |
-| GET | `/api/places/bins` | signed in | Bins and recycling points near a place, from OpenStreetMap |
+| GET | `/api/places/bins` | signed in | Bins near a place, from OpenStreetMap and from users |
+| POST | `/api/places/bins` | signed in | Add a bin where you are |
+| POST | `/api/places/bins/{key}/vote` | signed in | Say a bin is there or gone |
 | PATCH | `/api/admin/reports/{id}/status` | admin | Set pending, acknowledged or resolved |
 | POST | `/api/admin/reports/{id}/resolve` | admin | Mark fixed with an after photo and note |
 
@@ -172,6 +174,22 @@ The Bins button on the map lists bins near you from OpenStreetMap. Your position
 - **Sign-in limits:** 5 wrong passwords in 15 minutes for one account from one address (20 from anywhere, 50 per address); 30 sign-ups an hour per address. The counts are held in memory, so use one server process, or a shared store when there are several. Behind a proxy, set it to pass on the visitor's address.
 - **Changing your password** signs out every other device. Sign-ins last 7 days.
 - **API:** security headers on every answer, personal data not cached, and `/docs` only when `DEBUG=True`.
+
+## Without a signal
+
+A report made with no connection is kept on the phone, with its photo, and sent when the signal returns and the app is open. The photo cannot be checked offline, so you name the issue yourself. A report the server refuses is shown with the reason and can be discarded. The app itself opens offline once it has been loaded from a built copy (`npm run build`).
+
+## Confirming and adding bins
+
+Standing within 100 m of a bin you can say it is there or gone, and add one the map does not have (5 a day). A bin with 2 or more "gone" votes, outnumbering "here", is hidden. Your own added bin is removed as soon as you say it is gone. Location comes from the phone and can be faked. This needs the tables from the latest migration: `alembic upgrade head`.
+
+## Hindi
+
+The screens a user sees and all lessons are in Hindi as well as English; the admin dashboard stays in English. Screen text is in `frontend/src/i18n/hi.js` and lessons in `backend/app/content/lessons_hi.json`. Tests fail if a sentence or lesson has no translation.
+
+## Road-crossing game
+
+Eight moments at a crossing, in AR or on screen: decide whether to cross or wait. Traffic keeps left, as in India.
 
 ## Learning
 

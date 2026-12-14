@@ -4,6 +4,15 @@ import { getMe, login as apiLogin, onSessionExpired } from "../services/api";
 
 const AuthContext = createContext(null);
 
+// Who was last signed in here, so the app can open without a signal and keep reports to send later.
+const remembered = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+};
+
 export function useAuth() {
   return useContext(AuthContext);
 }
@@ -15,6 +24,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
     navigate("/login");
   }, [navigate]);
@@ -25,12 +35,18 @@ export function AuthProvider({ children }) {
   const refreshUser = useCallback(async () => {
     const { data } = await getMe();
     setUser(data);
+    localStorage.setItem("user", JSON.stringify(data));
     return data;
   }, []);
 
   useEffect(() => {
     if (!localStorage.getItem("token")) return;
-    refreshUser().catch(() => {}).finally(() => setLoading(false));
+    refreshUser()
+      .catch((err) => {
+        // no answer at all means no signal, not that the sign-in is bad
+        if (!err.response && localStorage.getItem("token")) setUser(remembered());
+      })
+      .finally(() => setLoading(false));
   }, [refreshUser]);
 
   // An admin may have fixed something while the app was in the background.

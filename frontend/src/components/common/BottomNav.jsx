@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { t } from "../../i18n";
 
 function MapIcon({ className }) {
   return (
@@ -77,14 +78,14 @@ export default function BottomNav() {
             <Icon className={main ? "w-7 h-7" : "w-6 h-6"} />
             {to === "/profile" && fixed > 0 && (
               <span
-                aria-label={`${fixed} of your reports fixed`}
+                aria-label={t("{n} of your reports fixed", { n: fixed })}
                 className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center"
               >
                 {fixed}
               </span>
             )}
           </span>
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </NavLink>
       ))}
     </nav>

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getLang } from "../i18n";
 
 const api = axios.create({
   baseURL: "/api",
@@ -62,13 +63,17 @@ export const resolveReport = (id, formData) =>
 
 // --- Bins and recycling points ---
 export const getBins = (params) => api.get("/places/bins", { params });
+export const addBin = (data) => api.post("/places/bins", data);
+export const voteBin = (key, data) => api.post(`/places/bins/${key}/vote`, data);
 
 // --- Learning ---
-export const getProgress = () => api.get("/learn/progress");
+const inLanguage = () => ({ params: { lang: getLang() } });
 
-export const getLesson = (id) => api.get(`/learn/lessons/${id}`);
+export const getProgress = () => api.get("/learn/progress", inLanguage());
 
-export const submitQuiz = (id, answers) => api.post(`/learn/lessons/${id}/quiz`, { answers });
+export const getLesson = (id) => api.get(`/learn/lessons/${id}`, inLanguage());
+
+export const submitQuiz = (id, answers) => api.post(`/learn/lessons/${id}/quiz`, { answers }, inLanguage());
 
 export const getReport = (id) => api.get(`/reports/${id}`);
 

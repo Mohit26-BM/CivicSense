@@ -8,6 +8,7 @@ import { getLesson, submitQuiz } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { errorMessage } from "../constants";
+import { t } from "../i18n";
 
 export default function Lesson() {
   const { id } = useParams();
@@ -18,8 +19,8 @@ export default function Lesson() {
   const toast = useToast();
   const { refreshUser } = useAuth();
 
-  if (error) return <LoadError error={error} what="this lesson" onRetry={reload} />;
-  if (!lesson) return <Loading text="Opening the lesson" />;
+  if (error) return <LoadError error={error} onRetry={reload} />;
+  if (!lesson) return <Loading text={t("Opening the lesson")} />;
 
   const complete = Object.keys(answers).length === lesson.questions.length;
 
@@ -30,7 +31,7 @@ export default function Lesson() {
       const { data } = await submitQuiz(id, lesson.questions.map((_, i) => answers[i]));
       setResult(data);
       if (data.points_earned) {
-        toast(`Well done: +${data.points_earned} points`, "success");
+        toast(t("Well done: +{n} points", { n: data.points_earned }), "success");
         refreshUser().catch(() => {});
       }
     } catch (err) {
@@ -49,7 +50,7 @@ export default function Lesson() {
   return (
     <div className="pb-24">
       <PageHeader title={lesson.title}>
-        <Link to="/learn" className="text-sm font-semibold underline">Back</Link>
+        <Link to="/learn" className="text-sm font-semibold underline">{t("Back")}</Link>
       </PageHeader>
 
       <div className="p-4 space-y-4">
@@ -77,7 +78,7 @@ export default function Lesson() {
               </div>
               {result && (
                 <p className={`text-xs mt-2 ${result.results[q].correct ? "text-primary-700" : "text-red-600"}`}>
-                  {result.results[q].correct ? "Correct. " : "Not quite. "}
+                  {result.results[q].correct ? t("Correct.") : t("Not quite.")}{" "}
                   {result.results[q].why}
                 </p>
               )}
@@ -86,21 +87,21 @@ export default function Lesson() {
 
           {!result && (
             <button type="submit" className="btn-primary" disabled={!complete || sending}>
-              {sending ? "Checking..." : "Check answers"}
+              {sending ? t("Checking...") : t("Check answers")}
             </button>
           )}
         </form>
 
         {result && (
           <div className="card p-4 text-center space-y-2">
-            <p className="font-bold text-gray-900">{result.score} of {result.total} correct</p>
-            <p className="text-sm text-gray-500">{result.passed ? "Lesson passed." : "You need 70% to pass."}</p>
+            <p className="font-bold text-gray-900">{t("{a} of {b} correct", { a: result.score, b: result.total })}</p>
+            <p className="text-sm text-gray-500">{result.passed ? t("Lesson passed.") : t("You need 70% to pass.")}</p>
             <button
               type="button"
               className="btn-primary"
               onClick={() => { setResult(null); setAnswers({}); window.scrollTo(0, 0); }}
             >
-              Try again
+              {t("Try again")}
             </button>
           </div>
         )}

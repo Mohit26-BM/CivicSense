@@ -1,6 +1,7 @@
 // The room-scale version of the sorting game: three bins placed on a real floor.
 import * as THREE from "three";
 import { BINS } from "./sorting";
+import { t } from "../i18n";
 
 export async function arSupported() {
   try {
@@ -44,7 +45,7 @@ function makeBin(key) {
   );
   rim.rotation.x = Math.PI / 2;
   rim.position.y = 0.32;
-  const label = labelSprite(BINS[key].label, BINS[key].color, 0.24);
+  const label = labelSprite(t(BINS[key].label), BINS[key].color, 0.24);
   label.position.y = 0.4;
   group.add(body, rim, label);
   group.traverse((child) => (child.userData.bin = key));
@@ -170,7 +171,7 @@ export async function startAr({ overlay, onSurface, onPlaced, onBin, onEnd }) {
       if (!bins) return;
       if (item) bins.remove(item);
       drop = null;
-      item = next ? labelSprite(`${next.icon} ${next.name}`, "#111827", 0.5) : null;
+      item = next ? labelSprite(`${next.icon} ${t(next.name)}`, "#111827", 0.5) : null;
       if (item) {
         item.position.set(0, 0.75, 0);
         bins.add(item);

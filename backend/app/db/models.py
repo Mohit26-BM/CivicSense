@@ -90,3 +90,29 @@ class Report(Base):
     )
 
     user = relationship("User", back_populates="reports")
+
+
+class UserBin(Base):
+    """A bin a user added because the map did not have it."""
+
+    __tablename__ = "user_bins"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    kind = Column(String(30), nullable=False)
+    latitude = Column(Float, nullable=False, index=True)
+    longitude = Column(Float, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class BinVote(Base):
+    """One user's latest word on whether a bin is there."""
+
+    __tablename__ = "bin_votes"
+    __table_args__ = (UniqueConstraint("user_id", "bin_key", name="uq_bin_vote_once"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    bin_key = Column(String(40), nullable=False, index=True)  # "osm:123" or "user:5"
+    there = Column(Boolean, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

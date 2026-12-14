@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["icons/*.png"],
+      // the fonts too, so the app looks right with no signal
+      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"] },
       manifest: false, // we have our own manifest.json in /public
     }),
   ],

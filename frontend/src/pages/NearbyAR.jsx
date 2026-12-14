@@ -6,6 +6,7 @@ import { useCameraStream } from "../hooks/useCameraStream";
 import { bearingDegrees, cameraHeading, distanceMetres, smoothHeading, turnTo } from "../ar/geo";
 import { useAuth } from "../context/AuthContext";
 import { color, label, sizeText } from "../constants";
+import { t } from "../i18n";
 
 const RADIUS_M = 200;
 const FIELD_OF_VIEW = 50; // roughly what a phone shows across, held upright
@@ -71,41 +72,40 @@ export default function NearbyAR() {
   if (!started) {
     return (
       <div className="min-h-screen bg-gray-50 p-6 space-y-4">
-        <Link to="/" className="text-sm text-primary-700 font-medium">Back to map</Link>
-        <h2 className="text-lg font-bold text-gray-900">Look around</h2>
+        <Link to="/" className="text-sm text-primary-700 font-medium">{t("Back to map")}</Link>
+        <h2 className="text-lg font-bold text-gray-900">{t("Look around")}</h2>
         <p className="text-sm text-gray-700">
-          See reports within {RADIUS_M} m as labels over your camera. Stop walking before you look, and keep
-          clear of traffic.
+          {t("See reports within {n} m as labels over your camera. Stop walking before you look, and keep clear of traffic.", { n: RADIUS_M })}
         </p>
-        <p className="text-xs text-gray-500">Phone compasses and GPS are rough, so treat the direction as a guide.</p>
+        <p className="text-xs text-gray-500">{t("Phone compasses and GPS are rough, so treat the direction as a guide.")}</p>
         <button type="button" className="btn-primary" onClick={() => setStarted(true)}>
-          I am standing still
+          {t("I am standing still")}
         </button>
       </div>
     );
   }
 
   let status = null;
-  if (locationError) status = "Allow location to see what is near you.";
-  else if (!location) status = "Waiting for your location...";
-  else if (failedToLoad) status = "Could not load reports.";
-  else if (reports === null) status = "Looking for reports...";
-  else if (!reports.length) status = `No open reports within ${RADIUS_M} m.`;
-  else if (heading === null) status = "No compass reading. Move the phone in a figure of eight.";
+  if (locationError) status = t("Allow location to see what is near you.");
+  else if (!location) status = t("Waiting for your location...");
+  else if (failedToLoad) status = t("Could not load reports.");
+  else if (reports === null) status = t("Looking for reports...");
+  else if (!reports.length) status = t("No open reports within {n} m.", { n: RADIUS_M });
+  else if (heading === null) status = t("No compass reading. Move the phone in a figure of eight.");
 
   return (
     <div className="fixed inset-0 bg-gray-900 overflow-hidden text-white">
       <video ref={videoRef} autoPlay playsInline muted className="absolute inset-0 w-full h-full object-cover" />
 
       <div className="relative flex justify-between items-center px-4 py-3 bg-black/60">
-        <Link to="/" className="text-sm font-medium">Back</Link>
+        <Link to="/" className="text-sm font-medium">{t("Back")}</Link>
         <p className="text-sm font-bold">
-          {reports?.length ? `${reports.length} within ${RADIUS_M} m` : "Look around"}
+          {reports?.length ? t("{n} within {d}", { n: reports.length, d: `${RADIUS_M} m` }) : t("Look around")}
         </p>
         <span className="w-8" />
       </div>
 
-      {cameraFailed && <p className="relative p-3 text-xs bg-yellow-700">Camera unavailable.</p>}
+      {cameraFailed && <p className="relative p-3 text-xs bg-yellow-700">{t("Camera unavailable.")}</p>}
       {status && <p role="status" className="relative m-4 rounded-lg bg-black/70 p-3 text-sm text-center">{status}</p>}
 
       {inView.map((report, i) => (
@@ -143,15 +143,15 @@ export default function NearbyAR() {
             <p className="text-sm font-bold">{label(detail.category)}</p>
             {detail.description && <p className="text-xs text-gray-600 line-clamp-2">{detail.description}</p>}
             <p className="text-xs text-gray-500">
-              {Math.round(detail.metres)} m · confirmed by {detail.confirmations} · {detail.status}
+              {t("{d} m away · confirmed by {n}", { d: Math.round(detail.metres), n: detail.confirmations })} · {t(detail.status)}
             </p>
             {detail.length_cm && <p className="text-xs text-gray-600">{sizeText(detail)}</p>}
             {user?.is_admin && (
-              <Link to={`/after/${detail.id}`} className="text-xs font-semibold underline">Take the after photo</Link>
+              <Link to={`/after/${detail.id}`} className="text-xs font-semibold underline">{t("Take the after photo")}</Link>
             )}
           </div>
           <button type="button" onClick={() => setSelected(null)} className="self-start text-xs text-gray-500">
-            Close
+            {t("Close")}
           </button>
         </div>
       )}

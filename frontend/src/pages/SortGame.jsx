@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { answer, currentItem, newGame, BINS, ROUND } from "../ar/sorting";
 import { arSupported, startAr } from "../ar/arScene";
 import { useCameraStream } from "../hooks/useCameraStream";
+import { t } from "../i18n";
 
 export default function SortGame() {
   const [canAr, setCanAr] = useState(null);
@@ -63,7 +64,7 @@ export default function SortGame() {
       });
       setMode("ar");
     } catch {
-      setMessage("AR could not start. You can still play with the camera.");
+      setMessage(t("AR could not start. You can still play with the camera."));
       setCanAr(false);
     }
   };
@@ -82,29 +83,29 @@ export default function SortGame() {
       <div className="relative flex items-center justify-between px-4 py-3 bg-black/60 text-white">
         {mode === "ar" ? (
           <button type="button" className="text-sm font-medium" onClick={() => sceneRef.current?.end()}>
-            Leave AR
+            {t("Leave AR")}
           </button>
         ) : (
-          <Link to="/learn" className="text-sm font-medium">Back</Link>
+          <Link to="/learn" className="text-sm font-medium">{t("Back")}</Link>
         )}
-        <p className="text-sm font-bold">Sort the waste</p>
+        <p className="text-sm font-bold">{t("Sort the waste")}</p>
         <p className="text-sm tabular-nums">{playing ? `${game.score} / ${game.index}` : ""}</p>
       </div>
 
       {mode === "start" && (
         <div className="relative p-6 space-y-4 text-gray-700">
           <p className="text-sm">
-            Put {ROUND} items into the right bin: wet, dry or hazardous. Play standing still, away from traffic.
+            {t("Put {n} items into the right bin: wet, dry or hazardous. Play standing still, away from traffic.", { n: ROUND })}
           </p>
           {canAr && (
             <button type="button" className="btn-primary" onClick={beginAr}>
-              Play in AR
+              {t("Play in AR")}
             </button>
           )}
           <button type="button" className="btn-primary" onClick={() => setMode("camera")}>
-            {canAr ? "Play without AR" : "Play with the camera"}
+            {canAr ? t("Play without AR") : t("Play with the camera")}
           </button>
-          {canAr === false && <p className="text-xs text-gray-500">This phone or browser does not offer AR.</p>}
+          {canAr === false && <p className="text-xs text-gray-500">{t("This phone or browser does not offer AR.")}</p>}
           {message && <p className="text-xs text-red-600">{message}</p>}
         </div>
       )}
@@ -112,28 +113,27 @@ export default function SortGame() {
       {mode === "ar" && !placed && (
         <div className="relative mt-auto p-4 space-y-3 bg-black/60">
           <p className="text-sm text-center">
-            {surface ? "Floor found. Place the bins here." : "Point at the floor and move the phone slowly."}
+            {surface ? t("Floor found. Place the bins here.") : t("Point at the floor and move the phone slowly.")}
           </p>
           <button type="button" className="btn-primary" disabled={!surface} onClick={() => sceneRef.current?.place()}>
-            Place bins
+            {t("Place bins")}
           </button>
         </div>
       )}
 
       {playing && (
         <div className="relative mt-auto p-4 space-y-3 bg-black/70 text-white">
-          {failed && <p className="text-xs text-yellow-300">Camera unavailable. The game still works.</p>}
+          {failed && <p className="text-xs text-yellow-300">{t("Camera unavailable. The game still works.")}</p>}
           {game.last && (
             <p role="status" className={`text-sm text-center ${game.last.correct ? "text-green-300" : "text-red-300"}`}>
-              {game.last.correct ? "Correct. " : "Not quite. "}
-              {game.last.item.name} goes in the {BINS[game.last.item.bin].label.toLowerCase()} bin
-              ({BINS[game.last.item.bin].hint}).
+              {game.last.correct ? t("Correct.") : t("Not quite.")}{" "}
+              {t("{item} goes in the {bin} bin ({hint}).", { item: t(game.last.item.name), bin: t(BINS[game.last.item.bin].label), hint: t(BINS[game.last.item.bin].hint) })}
             </p>
           )}
           {item ? (
             <>
               <p className="text-center text-lg font-bold">
-                {item.icon} {item.name}
+                {item.icon} {t(item.name)}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {Object.entries(BINS).map(([key, bin]) => (
@@ -144,18 +144,18 @@ export default function SortGame() {
                     style={{ backgroundColor: bin.color }}
                     className="rounded-lg py-4 text-sm font-bold text-white"
                   >
-                    {bin.label}
+                    {t(bin.label)}
                   </button>
                 ))}
               </div>
             </>
           ) : (
             <div className="text-center space-y-3">
-              <p className="text-lg font-bold">You sorted {game.score} of {ROUND} correctly.</p>
-              <button type="button" className="btn-primary" onClick={again}>Play again</button>
+              <p className="text-lg font-bold">{t("You sorted {n} of {all} correctly.", { n: game.score, all: ROUND })}</p>
+              <button type="button" className="btn-primary" onClick={again}>{t("Play again")}</button>
             </div>
           )}
-          <p className="text-[11px] text-center text-gray-300">Bin colours differ between cities. Check yours.</p>
+          <p className="text-[11px] text-center text-gray-300">{t("Bin colours differ between cities. Check yours.")}</p>
         </div>
       )}
     </div>

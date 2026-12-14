@@ -73,8 +73,8 @@ def map_service(monkeypatch):
 
 def test_bins_are_nearest_first_and_asked_once(client, user, map_service):
     url = "/api/places/bins?latitude=28.613912&longitude=77.209023&radius=1000"
-    found = client.get(url, headers=user).json()
-    assert [b["id"] for b in found] == [2, 1]                      # the third is too far
+    found = client.get(url, headers=user).json()["bins"]
+    assert [b["key"] for b in found] == ["osm:2", "osm:1"]                      # the third is too far
     assert found[1]["kind"] == "Recycling point" and found[1]["takes"] == ["glass bottles"]
     client.get(url, headers=user)
     assert len(map_service) == 1                                   # cached
@@ -91,7 +91,8 @@ def test_bins_when_the_map_service_is_down(client, user, monkeypatch):
 
     monkeypatch.setattr(bins, "fetch", down)
     response = client.get("/api/places/bins?latitude=28.6&longitude=77.2", headers=user)
-    assert response.status_code == 502 and "no network" not in response.text
+    assert response.status_code == 200 and response.json() == {"bins": [], "map_ok": False}
+    assert "no network" not in response.text
 
 
 @pytest.mark.parametrize("code, tries", [(502, 2), (400, 1)])

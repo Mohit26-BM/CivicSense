@@ -130,3 +130,9 @@
   .road-loader::after, .road-pin, .shimmer, .scan-line { animation: none; }
   .scan-line { display: none; }
 }
+
+/* Hindi letters carry marks above and below the line, so they need more room than English capitals. */
+html[lang="hi"] h1,
+html[lang="hi"] h2 {
+  line-height: 1.3;
+}
