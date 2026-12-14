@@ -124,7 +124,8 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 
 | Method | Endpoint | Who | Description |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | anyone | Create an account (password of 8 characters or more) |
+| POST | `/api/auth/register` | anyone | Create an account; the username is optional |
+| POST | `/api/auth/password` | signed in | Change your password, signing other devices out |
 | POST | `/api/auth/login` | anyone | Sign in, returns a token |
 | GET | `/api/auth/me` | signed in | Your account and points |
 | POST | `/api/classify/` | signed in | Suggest a category for a photo |
@@ -134,7 +135,7 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | GET | `/api/reports/nearby` | signed in | Open reports within 50 m, or `radius` up to 500 m |
 | POST | `/api/reports/{id}/confirm` | signed in | "I see it too" |
 | POST | `/api/reports/my/seen` | signed in | Clear the "fixed" badge |
-| GET | `/api/leaderboard/` | anyone | Points table |
+| GET | `/api/leaderboard/` | signed in | Points table |
 | GET | `/api/learn/progress` | signed in | Challenges, badges and lessons |
 | GET | `/api/learn/lessons/{id}` | signed in | A lesson and its questions |
 | POST | `/api/learn/lessons/{id}/quiz` | signed in | Mark answers |
@@ -163,6 +164,14 @@ Each report goes to a department by its category: potholes and road damage to Ro
 ## Bins and recycling points
 
 The Bins button on the map lists bins near you from OpenStreetMap. Your position is rounded to about 100 m before it is sent to the Overpass map service. Coverage depends on what volunteers have mapped, and many areas of India have few or none.
+
+## Accounts and security
+
+- **Usernames** are optional (one is made up if left empty) and may use letters of any language, numbers, spaces, dot, dash and underscore. They are unique whatever the capitals.
+- **Passwords** need 8 characters or more with letters and numbers, must not be a common one or contain your name or email, and are stored as bcrypt hashes.
+- **Sign-in limits:** 5 wrong passwords in 15 minutes for one account from one address (20 from anywhere, 50 per address); 30 sign-ups an hour per address. The counts are held in memory, so use one server process, or a shared store when there are several. Behind a proxy, set it to pass on the visitor's address.
+- **Changing your password** signs out every other device. Sign-ins last 7 days.
+- **API:** security headers on every answer, personal data not cached, and `/docs` only when `DEBUG=True`.
 
 ## Learning
 

@@ -3,28 +3,33 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.core.accounts import clean_username
+
 Status = Literal["pending", "acknowledged", "resolved"]
 
 
 # --- Auth ---
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")
+    username: Optional[str] = None  # left empty, one is made up
     email: EmailStr
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=72)
     ward: Optional[str] = Field(None, max_length=100)
     city: Optional[str] = Field(None, max_length=100)
 
-    @field_validator("password")
+    @field_validator("username")
     @classmethod
-    def fits_bcrypt(cls, value: str) -> str:
-        if len(value.encode()) > 72:
-            raise ValueError("Password is too long")
-        return value
+    def tidy_username(cls, value: Optional[str]) -> Optional[str]:
+        return clean_username(value) if value and value.strip() else None
 
 
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=200)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=200)
+    new_password: str = Field(min_length=8, max_length=72)
 
 
 class UserOut(BaseModel):

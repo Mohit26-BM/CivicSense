@@ -1,3 +1,4 @@
+import ChangePassword from "../components/common/ChangePassword";
 import { useData } from "../hooks/useData";
 import LoadError from "../components/common/LoadError";
 import { SkeletonList } from "../components/common/Loading";
@@ -99,6 +100,8 @@ export default function Profile() {
             Open admin dashboard
           </Link>
         )}
+
+        <ChangePassword />
 
         <button
           onClick={() => { toast("Signed out", "info"); logout(); }}

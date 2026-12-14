@@ -9,6 +9,7 @@ from PIL import Image, ImageOps
 from app.core.config import settings
 
 MAX_SIDE = 1600
+MAX_PIXELS = 50_000_000  # a small file can unpack into an enormous picture
 
 
 async def read_photo(upload: UploadFile) -> tuple[bytes, str]:
@@ -20,6 +21,8 @@ async def read_photo(upload: UploadFile) -> tuple[bytes, str]:
         image = Image.open(io.BytesIO(raw))
         if image.format not in {"JPEG", "PNG", "WEBP"}:
             raise ValueError("unsupported format")
+        if image.width * image.height > MAX_PIXELS:
+            raise ValueError("too many pixels")
         image = ImageOps.exif_transpose(image).convert("RGB")
     except Exception:
         raise HTTPException(status_code=400, detail="Upload a JPG, PNG or WEBP photo")

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/ar/test.mjs",
+    "test": "node --test src/ar/test.mjs src/utils/accounts.test.mjs",
     "dev:phone": "vite --mode phone",
     "phone": "vite build && vite preview --mode phone --port 5173"
   },

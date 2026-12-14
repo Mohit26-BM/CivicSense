@@ -25,7 +25,7 @@ export const errorMessage = (err, fallback) => {
   const detail = err.response?.data?.detail;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && detail[0]) {
-    return `${detail[0].loc?.at(-1)}: ${detail[0].msg}`;
+    return `${detail[0].loc?.at(-1)}: ${detail[0].msg.replace(/^Value error, /, "")}`;
   }
   return fallback;
 };

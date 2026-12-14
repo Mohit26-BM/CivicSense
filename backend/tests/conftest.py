@@ -23,6 +23,7 @@ os.environ.update(
     SECRET_KEY="test-secret-key-" + "x" * 32,
     MODEL_PATH=_weights,
     ALLOWED_ORIGINS='["http://localhost:5173"]',
+    DEBUG="false",
 )
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -32,6 +33,7 @@ from app.api.routes import reports  # noqa: E402
 from app.db.database import Base, SessionLocal, engine  # noqa: E402
 from app.db.models import User  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services import limits  # noqa: E402
 
 
 def photo(colour=(200, 30, 30), fmt="JPEG", size=(300, 300), **save):
@@ -52,6 +54,7 @@ def model_says(monkeypatch):
 def client(monkeypatch, model_says):
     monkeypatch.setattr(reports, "upload_image", lambda data, folder: "https://images.example/x.jpg")
     monkeypatch.setattr("app.api.routes.admin.upload_image", lambda data, folder: "https://images.example/after.jpg")
+    limits.clear()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     return TestClient(app)

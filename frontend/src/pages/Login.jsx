@@ -4,33 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { register as apiRegister } from "../services/api";
 import { useToast } from "../context/ToastContext";
 import { errorMessage } from "../constants";
-
-function PasswordStrength({ password }) {
-  if (!password) return null;
-
-  const checks = [
-    { label: "8+ characters", pass: password.length >= 8 },
-    { label: "Uppercase letter", pass: /[A-Z]/.test(password) },
-    { label: "Number", pass: /\d/.test(password) },
-  ];
-  const score = checks.filter((c) => c.pass).length;
-  const bar = ["bg-red-400", "bg-yellow-400", "bg-primary-500"];
-  const label = ["Weak", "Fair", "Strong"];
-
-  return (
-    <div className="mt-2 space-y-1.5">
-      <div className="flex gap-1">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${i < score ? bar[score - 1] : "bg-gray-200"}`} />
-        ))}
-      </div>
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-400">{checks.filter((c) => !c.pass).map((c) => c.label).join(", ") || "All checks passed"}</p>
-        {score > 0 && <p className={`text-xs font-medium ${["text-red-500", "text-yellow-500", "text-primary-600"][score - 1]}`}>{label[score - 1]}</p>}
-      </div>
-    </div>
-  );
-}
+import PasswordField from "../components/common/PasswordField";
+import { passwordStrength, suggestUsername } from "../utils/accounts";
 
 export default function Login() {
   const { login } = useAuth();
@@ -43,6 +18,10 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (mode === "register" && passwordStrength(form.password, form.username, form.email) < 2) {
+      toast("Choose a stronger password", "error");
+      return;
+    }
     setLoading(true);
     try {
       if (mode === "login") {
@@ -85,8 +64,14 @@ export default function Login() {
           {mode === "register" && (
             <>
               <div>
-                <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Username</label>
-                <input className="input" placeholder="e.g. mohit_b" value={form.username} onChange={set("username")} minLength={3} maxLength={30} pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dot, dash or underscore" required />
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="username" className="font-display uppercase tracking-wider text-sm font-bold">Name to show <span className="normal-case font-sans font-normal text-gray-500">(optional)</span></label>
+                  <button type="button" onClick={() => setForm({ ...form, username: suggestUsername() })} className="text-xs font-semibold text-primary-700">
+                    Suggest one
+                  </button>
+                </div>
+                <input id="username" className="input" placeholder="e.g. Meera K" value={form.username} onChange={set("username")} maxLength={30} autoComplete="nickname" />
+                <p className="mt-1 text-xs text-gray-500">Others see this on the leaderboard. Leave it empty and we will pick one.</p>
               </div>
               <div>
                 <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">City</label>
@@ -98,11 +83,15 @@ export default function Login() {
             <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Email</label>
             <input className="input" type="email" placeholder="you@example.com" value={form.email} onChange={set("email")} required />
           </div>
-          <div>
-            <label className="block font-display uppercase tracking-wider text-sm font-bold mb-1">Password</label>
-            <input className="input" type="password" placeholder="••••••••" value={form.password} onChange={set("password")} minLength={mode === "register" ? 8 : undefined} required />
-            {mode === "register" && <PasswordStrength password={form.password} />}
-          </div>
+          <PasswordField
+            label="Password"
+            value={form.password}
+            onChange={set("password")}
+            check={mode === "register"}
+            username={form.username}
+            email={form.email}
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
+          />
 
           <button type="submit" disabled={loading} className="btn-primary mt-2">
             {loading ? (

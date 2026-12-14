@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Query
+from app.api.deps import get_current_user
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import Optional, List
@@ -9,11 +10,11 @@ from app.db.schemas import LeaderboardEntry
 router = APIRouter()
 
 
-@router.get("/", response_model=List[LeaderboardEntry])
+@router.get("/", response_model=List[LeaderboardEntry], dependencies=[Depends(get_current_user)])
 def get_leaderboard(
     city: Optional[str] = Query(None),
     ward: Optional[str] = Query(None),
-    limit: int = Query(20, le=100),
+    limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     query = db.query(

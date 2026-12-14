@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => ({
       manifest: false, // we have our own manifest.json in /public
     }),
   ],
+  // Sent with the pages. A hosting service needs the same ones set in its own settings.
+  preview: {
+    headers: { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin" },
+  },
   server: {
     host: mode === "phone",
     proxy: {

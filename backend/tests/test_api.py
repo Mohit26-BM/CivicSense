@@ -42,7 +42,7 @@ def test_published_or_short_secret_is_refused():
 
 @pytest.mark.parametrize(
     "change",
-    [{"password": "a"}, {"password": "x" * 100}, {"username": ""}, {"username": "<b>bold</b>"}, {"email": "nope"}],
+    [{"password": "a"}, {"password": "x" * 100}, {"username": "ab"}, {"username": "<b>bold</b>"}, {"username": "admin"}, {"email": "nope"}],
 )
 def test_weak_registrations_are_refused(client, change):
     account = {"username": "carol", "email": "carol@example.com", "password": "long-enough-1", **change}

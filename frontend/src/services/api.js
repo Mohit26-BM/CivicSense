@@ -34,6 +34,9 @@ export const login = (email, password) =>
 export const register = (data) =>
   api.post("/auth/register", data);
 
+export const changePassword = (current_password, new_password) =>
+  api.post("/auth/password", { current_password, new_password });
+
 // --- Reports ---
 export const submitReport = (formData) =>
   api.post("/reports/", formData, {
