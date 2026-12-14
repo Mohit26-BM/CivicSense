@@ -16,6 +16,7 @@ import Login from "./pages/Login";
 const SortGame = lazy(() => import("./pages/SortGame"));
 const NearbyAR = lazy(() => import("./pages/NearbyAR"));
 const AfterPhoto = lazy(() => import("./pages/AfterPhoto"));
+const Bins = lazy(() => import("./pages/Bins"));
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const Overview = lazy(() => import("./admin/pages/Overview"));
 const Reports = lazy(() => import("./admin/pages/Reports"));
@@ -57,6 +58,7 @@ function AppRoutes() {
               <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
               <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
               <Route path="/report" element={user ? <Report /> : <Navigate to="/login" />} />
+              <Route path="/bins" element={user ? later(<Bins />, "Opening the map") : <Navigate to="/login" />} />
               <Route path="/learn" element={user ? <Learn /> : <Navigate to="/login" />} />
               <Route path="/ar/sort" element={user ? later(<SortGame />, "Setting up the game") : <Navigate to="/login" />} />
               <Route path="/ar/nearby" element={user ? later(<NearbyAR />, "Opening the view") : <Navigate to="/login" />} />

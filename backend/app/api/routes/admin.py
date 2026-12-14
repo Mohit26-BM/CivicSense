@@ -11,6 +11,7 @@ from app.api.deps import get_current_admin
 from app.services.cloudinary import upload_image
 from app.services.images import read_photo
 from app.services.points import award_if_due
+from app.services.priority import DEPARTMENTS, OTHER_DEPARTMENT, department, priority
 from app.services.progress import award_challenges
 
 # Every route here needs a signed-in administrator.
@@ -59,12 +60,19 @@ def get_stats(db: Session = Depends(get_db)):
     }
 
 
+@router.get("/departments")
+def departments():
+    return sorted(set(DEPARTMENTS.values()) | {OTHER_DEPARTMENT})
+
+
 @router.get("/reports")
 def get_all_reports(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     status: Status = None,
     category: str = None,
+    department_name: str = Query(None, alias="department"),
+    sort: str = Query("priority", pattern="^(priority|newest)$"),
     db: Session = Depends(get_db),
 ):
     query = (
@@ -76,7 +84,14 @@ def get_all_reports(
     if category:
         query = query.filter(Report.category == category)
 
-    rows = query.order_by(Report.created_at.desc()).offset(skip).limit(limit).all()
+    rows = query.order_by(Report.created_at.desc(), Report.id.desc()).all()
+    if department_name:
+        rows = [r for r in rows if department(r.Report.category) == department_name]
+    urgency = {r.Report.id: priority(r.Report) for r in rows}
+    if sort == "priority":
+        # Most urgent first; between equals the one waiting longest. Fixed reports go last.
+        rows.sort(key=lambda r: (r.Report.status == "resolved", -urgency[r.Report.id]["score"], r.Report.created_at, r.Report.id))
+    rows = rows[skip : skip + limit]
 
     return [
         {
@@ -97,6 +112,9 @@ def get_all_reports(
             "resolved_image_url": r.Report.resolved_image_url,
             "resolution_note": r.Report.resolution_note,
             "created_at": str(r.Report.created_at),
+            "department": department(r.Report.category),
+            "priority": urgency[r.Report.id]["level"],
+            "priority_reasons": urgency[r.Report.id]["reasons"],
         }
         for r in rows
     ]

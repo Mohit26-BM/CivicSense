@@ -57,6 +57,9 @@ export const resolveReport = (id, formData) =>
     headers: { "Content-Type": "multipart/form-data" },
   });
 
+// --- Bins and recycling points ---
+export const getBins = (params) => api.get("/places/bins", { params });
+
 // --- Learning ---
 export const getProgress = () => api.get("/learn/progress");
 

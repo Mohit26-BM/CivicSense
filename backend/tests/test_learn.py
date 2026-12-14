@@ -23,7 +23,8 @@ def earned(client, headers):
 
 
 def test_lessons_are_well_formed():
-    assert sum(len(lesson["questions"]) for lesson in LESSONS.values()) == 20
+    assert set(LESSONS) == {"waste", "road", "hygiene", "traffic", "water", "emergency"}
+    assert sum(len(lesson["questions"]) for lesson in LESSONS.values()) == 36
     for lesson in LESSONS.values():
         for q in lesson["questions"]:
             assert 0 <= q["answer"] < len(q["options"]) and q["why"]

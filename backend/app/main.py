@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes import reports, classify, leaderboard, auth, admin, learn
+from app.api.routes import reports, classify, leaderboard, auth, admin, learn, places
 from app.core.config import settings
 
 app = FastAPI(
@@ -23,6 +23,7 @@ app.include_router(classify.router, prefix="/api/classify", tags=["classify"])
 app.include_router(leaderboard.router, prefix="/api/leaderboard", tags=["leaderboard"])
 app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 app.include_router(learn.router, prefix="/api/learn", tags=["learn"])
+app.include_router(places.router, prefix="/api/places", tags=["places"])
 
 
 @app.get("/")

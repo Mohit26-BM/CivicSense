@@ -139,7 +139,9 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 | GET | `/api/learn/lessons/{id}` | signed in | A lesson and its questions |
 | POST | `/api/learn/lessons/{id}/quiz` | signed in | Mark answers |
 | GET | `/api/admin/stats` | admin | Totals for the dashboard |
-| GET | `/api/admin/reports` | admin | Reports with reporter details |
+| GET | `/api/admin/reports` | admin | Reports with reporter details, department and priority (`sort`, `department`) |
+| GET | `/api/admin/departments` | admin | Department names |
+| GET | `/api/places/bins` | signed in | Bins and recycling points near a place, from OpenStreetMap |
 | PATCH | `/api/admin/reports/{id}/status` | admin | Set pending, acknowledged or resolved |
 | POST | `/api/admin/reports/{id}/resolve` | admin | Mark fixed with an after photo and note |
 
@@ -154,9 +156,17 @@ copy ml\models\efficientnet_civic.pt backend\app\ml\model_weights\
 
 ---
 
+## Priority and department
+
+Each report goes to a department by its category: potholes and road damage to Roads, waste to Sanitation, waterlogging to Drainage, broken infrastructure to Public works. Priority is high, medium or low, worked out from the kind of issue, how many people confirmed it, how long it has been open and its size. Point at the label in the admin table to see why. Reports are not sent to any real authority.
+
+## Bins and recycling points
+
+The Bins button on the map lists bins near you from OpenStreetMap. Your position is rounded to about 100 m before it is sent to the Overpass map service. Coverage depends on what volunteers have mapped, and many areas of India have few or none.
+
 ## Learning
 
-Three lessons with 20 questions, in `backend/app/content/lessons.json`. Passing one (70%) earns 10 points once.
+Six lessons with 36 questions (waste sorting, road safety, public hygiene, traffic manners, saving water and emergencies), in `backend/app/content/lessons.json`. Passing one (70%) earns 10 points once.
 
 Weekly challenges start on Monday (Indian time): 3 accepted reports (+15), 2 confirmations (+5), 1 new lesson (+5). Six badges are worked out from what you have done.
 

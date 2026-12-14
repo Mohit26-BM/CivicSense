@@ -4,19 +4,93 @@
     "title": "Waste sorting",
     "summary": "Where your rubbish should go, and why it matters.",
     "points": [
-      "Keep waste in separate bins at home: wet (food and garden waste), dry (paper, plastic, metal, glass) and hazardous (batteries, bulbs, medicines, chemicals).",
+      "Since April 2026, household waste is kept in four parts: wet (food and garden waste), dry (paper, plastic, metal, glass), sanitary (nappies and sanitary pads) and special care (batteries, bulbs, medicines, paints and chemicals).",
       "Many Indian cities use green bins for wet waste and blue bins for dry waste.",
+      "Wrap sanitary waste securely before handing it over, and never flush it.",
       "Rinse and dry food containers before putting them with dry waste, so they can be recycled.",
       "Never burn rubbish. The smoke is harmful to everyone nearby."
     ],
     "questions": [
-      {"text": "Vegetable peels belong in which bin?", "options": ["Dry waste", "Wet waste", "Hazardous waste"], "answer": 1, "why": "Food waste is wet waste and can be composted."},
-      {"text": "What should you do with a used battery?", "options": ["Put it with wet waste", "Burn it", "Keep it apart for hazardous or e-waste collection"], "answer": 2, "why": "Batteries contain chemicals that pollute soil and water."},
-      {"text": "Why rinse a plastic food container before recycling?", "options": ["Food left on it can spoil a batch of recyclables", "It makes the plastic heavier", "It is not necessary at all"], "answer": 0, "why": "Dirty items attract pests and contaminate recyclable material."},
-      {"text": "Which of these is dry waste?", "options": ["Leftover rice", "A newspaper", "Fruit skins"], "answer": 1, "why": "Paper is dry, recyclable waste."},
-      {"text": "Your street bin is overflowing. What is the best thing to do?", "options": ["Leave your bag beside it", "Burn the pile", "Report it and keep your waste until it can be binned"], "answer": 2, "why": "Bags left outside bins get torn open and spread litter."},
-      {"text": "What happens when household rubbish is burnt in the open?", "options": ["It releases harmful smoke", "It cleans the air", "It has no effect"], "answer": 0, "why": "Burning mixed waste, especially plastic, releases toxic smoke."},
-      {"text": "When should waste be separated?", "options": ["At the landfill", "At home, before it is collected", "It does not need to be"], "answer": 1, "why": "Mixed waste is much harder to recycle later."}
+      {
+        "text": "Vegetable peels belong in which bin?",
+        "options": [
+          "Dry waste",
+          "Wet waste",
+          "Hazardous waste"
+        ],
+        "answer": 1,
+        "why": "Food waste is wet waste and can be composted."
+      },
+      {
+        "text": "What should you do with a used battery?",
+        "options": [
+          "Put it with wet waste",
+          "Burn it",
+          "Keep it apart for hazardous or e-waste collection"
+        ],
+        "answer": 2,
+        "why": "Batteries contain chemicals that pollute soil and water."
+      },
+      {
+        "text": "Why rinse a plastic food container before recycling?",
+        "options": [
+          "Food left on it can spoil a batch of recyclables",
+          "It makes the plastic heavier",
+          "It is not necessary at all"
+        ],
+        "answer": 0,
+        "why": "Dirty items attract pests and contaminate recyclable material."
+      },
+      {
+        "text": "Which of these is dry waste?",
+        "options": [
+          "Leftover rice",
+          "A newspaper",
+          "Fruit skins"
+        ],
+        "answer": 1,
+        "why": "Paper is dry, recyclable waste."
+      },
+      {
+        "text": "Your street bin is overflowing. What is the best thing to do?",
+        "options": [
+          "Leave your bag beside it",
+          "Burn the pile",
+          "Report it and keep your waste until it can be binned"
+        ],
+        "answer": 2,
+        "why": "Bags left outside bins get torn open and spread litter."
+      },
+      {
+        "text": "What happens when household rubbish is burnt in the open?",
+        "options": [
+          "It releases harmful smoke",
+          "It cleans the air",
+          "It has no effect"
+        ],
+        "answer": 0,
+        "why": "Burning mixed waste, especially plastic, releases toxic smoke."
+      },
+      {
+        "text": "When should waste be separated?",
+        "options": [
+          "At the landfill",
+          "At home, before it is collected",
+          "It does not need to be"
+        ],
+        "answer": 1,
+        "why": "Mixed waste is much harder to recycle later."
+      },
+      {
+        "text": "How should a used sanitary pad or nappy be thrown away?",
+        "options": [
+          "Flushed down the toilet",
+          "Wrapped securely and kept apart as sanitary waste",
+          "Mixed with vegetable peels"
+        ],
+        "answer": 1,
+        "why": "Sanitary waste is its own stream; wrapping protects the people who handle it."
+      }
     ]
   },
   {
@@ -30,13 +104,76 @@
       "Give way to ambulances and fire engines. In an emergency, call 112."
     ],
     "questions": [
-      {"text": "There is no footpath. Which side of the road should you walk on?", "options": ["The left, with traffic behind you", "The right, facing oncoming traffic", "The middle"], "answer": 1, "why": "Facing traffic lets you see vehicles coming and step aside."},
-      {"text": "Who must wear a helmet on a two-wheeler?", "options": ["Only the rider", "Only on highways", "Both the rider and the pillion passenger"], "answer": 2, "why": "A passenger is just as exposed in a crash."},
-      {"text": "The signal turns red as you approach. What do you do?", "options": ["Stop behind the stop line", "Stop on the zebra crossing", "Speed up to get through"], "answer": 0, "why": "The crossing must stay clear for people walking."},
-      {"text": "An ambulance with its siren on is behind you. What should you do?", "options": ["Race ahead of it", "Move aside and let it pass", "Stop in the middle of the road"], "answer": 1, "why": "Seconds matter for the person inside."},
-      {"text": "Do back-seat passengers in a car need seat belts?", "options": ["No", "Only children", "Yes"], "answer": 2, "why": "An unbelted back passenger can be thrown forward and hurt others too."},
-      {"text": "Which number reaches emergency services across India?", "options": ["112", "999", "911"], "answer": 0, "why": "112 is India's single emergency number."},
-      {"text": "Is it safe to look at your phone while crossing the road?", "options": ["Yes, if the road looks empty", "No", "Yes, with headphones on"], "answer": 1, "why": "Your eyes and ears are needed to notice traffic."}
+      {
+        "text": "There is no footpath. Which side of the road should you walk on?",
+        "options": [
+          "The left, with traffic behind you",
+          "The right, facing oncoming traffic",
+          "The middle"
+        ],
+        "answer": 1,
+        "why": "Facing traffic lets you see vehicles coming and step aside."
+      },
+      {
+        "text": "Who must wear a helmet on a two-wheeler?",
+        "options": [
+          "Only the rider",
+          "Only on highways",
+          "Both the rider and the pillion passenger"
+        ],
+        "answer": 2,
+        "why": "A passenger is just as exposed in a crash."
+      },
+      {
+        "text": "The signal turns red as you approach. What do you do?",
+        "options": [
+          "Stop behind the stop line",
+          "Stop on the zebra crossing",
+          "Speed up to get through"
+        ],
+        "answer": 0,
+        "why": "The crossing must stay clear for people walking."
+      },
+      {
+        "text": "An ambulance with its siren on is behind you. What should you do?",
+        "options": [
+          "Race ahead of it",
+          "Move aside and let it pass",
+          "Stop in the middle of the road"
+        ],
+        "answer": 1,
+        "why": "Seconds matter for the person inside."
+      },
+      {
+        "text": "Do back-seat passengers in a car need seat belts?",
+        "options": [
+          "No",
+          "Only children",
+          "Yes"
+        ],
+        "answer": 2,
+        "why": "An unbelted back passenger can be thrown forward and hurt others too."
+      },
+      {
+        "text": "Which number reaches emergency services across India?",
+        "options": [
+          "112",
+          "999",
+          "911"
+        ],
+        "answer": 0,
+        "why": "112 is India's single emergency number."
+      },
+      {
+        "text": "Is it safe to look at your phone while crossing the road?",
+        "options": [
+          "Yes, if the road looks empty",
+          "No",
+          "Yes, with headphones on"
+        ],
+        "answer": 1,
+        "why": "Your eyes and ears are needed to notice traffic."
+      }
     ]
   },
   {
@@ -50,12 +187,259 @@
       "Do not spit or urinate in public places."
     ],
     "questions": [
-      {"text": "How long should you wash your hands with soap?", "options": ["About 2 seconds", "At least 20 seconds", "Water alone is enough"], "answer": 1, "why": "Soap needs time to remove germs."},
-      {"text": "You need to sneeze and have no tissue. Where should you sneeze?", "options": ["Into your elbow", "Into your hands", "Into the open air"], "answer": 0, "why": "Hands carry germs to whatever you touch next."},
-      {"text": "Why empty water from old tyres and pots?", "options": ["To save the containers", "Mosquitoes that spread disease breed there", "To water the road"], "answer": 1, "why": "The mosquito that spreads dengue breeds in small pools of still water."},
-      {"text": "Why is spitting in public a problem?", "options": ["It can spread infections", "It only affects the road's colour", "It is not a problem"], "answer": 0, "why": "Some diseases spread through saliva and droplets."},
-      {"text": "You see a leaking sewer in your street. What should you do?", "options": ["Ignore it", "Cover it with rubbish", "Report it so it can be repaired"], "answer": 2, "why": "Sewage can contaminate drinking water."},
-      {"text": "Where should a used mask or tissue go?", "options": ["On the ground", "In a covered bin", "In a drain"], "answer": 1, "why": "Used items can carry germs and block drains."}
+      {
+        "text": "How long should you wash your hands with soap?",
+        "options": [
+          "About 2 seconds",
+          "At least 20 seconds",
+          "Water alone is enough"
+        ],
+        "answer": 1,
+        "why": "Soap needs time to remove germs."
+      },
+      {
+        "text": "You need to sneeze and have no tissue. Where should you sneeze?",
+        "options": [
+          "Into your elbow",
+          "Into your hands",
+          "Into the open air"
+        ],
+        "answer": 0,
+        "why": "Hands carry germs to whatever you touch next."
+      },
+      {
+        "text": "Why empty water from old tyres and pots?",
+        "options": [
+          "To save the containers",
+          "Mosquitoes that spread disease breed there",
+          "To water the road"
+        ],
+        "answer": 1,
+        "why": "The mosquito that spreads dengue breeds in small pools of still water."
+      },
+      {
+        "text": "Why is spitting in public a problem?",
+        "options": [
+          "It can spread infections",
+          "It only affects the road's colour",
+          "It is not a problem"
+        ],
+        "answer": 0,
+        "why": "Some diseases spread through saliva and droplets."
+      },
+      {
+        "text": "You see a leaking sewer in your street. What should you do?",
+        "options": [
+          "Ignore it",
+          "Cover it with rubbish",
+          "Report it so it can be repaired"
+        ],
+        "answer": 2,
+        "why": "Sewage can contaminate drinking water."
+      },
+      {
+        "text": "Where should a used mask or tissue go?",
+        "options": [
+          "On the ground",
+          "In a covered bin",
+          "In a drain"
+        ],
+        "answer": 1,
+        "why": "Used items can carry germs and block drains."
+      }
+    ]
+  },
+  {
+    "id": "traffic",
+    "title": "Traffic manners",
+    "summary": "Driving and riding so that everyone gets there.",
+    "points": [
+      "Signal before you turn or change lanes, and keep to your lane.",
+      "Stop before the zebra crossing and let people cross.",
+      "Use the horn only to warn of danger. Keep quiet near hospitals and schools.",
+      "Never drive or ride on the footpath, or park on it or on a crossing.",
+      "Do not use a phone while driving, and never drive after drinking."
+    ],
+    "questions": [
+      {
+        "text": "The traffic is jammed and the footpath is empty. May you ride on it?",
+        "options": [
+          "Yes, slowly",
+          "No, it is for people walking",
+          "Only for a short stretch"
+        ],
+        "answer": 1,
+        "why": "Footpaths keep walkers, often children and older people, away from vehicles."
+      },
+      {
+        "text": "When should you use your horn?",
+        "options": [
+          "To warn of danger",
+          "To hurry the vehicle in front",
+          "At every junction"
+        ],
+        "answer": 0,
+        "why": "Needless honking is noise pollution and makes real warnings easier to ignore."
+      },
+      {
+        "text": "You want to change lanes. What comes first?",
+        "options": [
+          "Turn quickly into the gap",
+          "Sound the horn",
+          "Check your mirrors and signal"
+        ],
+        "answer": 2,
+        "why": "Others need to know what you are about to do."
+      },
+      {
+        "text": "Someone is waiting at a zebra crossing with no signal. What should you do?",
+        "options": [
+          "Keep going, you were there first",
+          "Slow down, stop and let them cross",
+          "Flash your lights so they wait"
+        ],
+        "answer": 1,
+        "why": "People on a crossing have the right of way."
+      },
+      {
+        "text": "Where is it acceptable to park?",
+        "options": [
+          "On the footpath if it is wide",
+          "Across a gate for five minutes",
+          "In a marked space that blocks no one"
+        ],
+        "answer": 2,
+        "why": "A badly parked vehicle forces others into traffic or blocks emergency access."
+      }
+    ]
+  },
+  {
+    "id": "water",
+    "title": "Saving water",
+    "summary": "Use less, waste less, keep drains clear.",
+    "points": [
+      "Turn the tap off while brushing or soaping.",
+      "Fix leaking taps and pipes early.",
+      "Water plants in the early morning or evening, when less is lost to the sun.",
+      "Reuse clean leftover water, such as RO purifier reject water, for mopping or plants.",
+      "Never put rubbish, oil or chemicals into drains or lakes."
+    ],
+    "questions": [
+      {
+        "text": "When is the best time to water plants?",
+        "options": [
+          "At midday",
+          "Early morning or evening",
+          "It makes no difference"
+        ],
+        "answer": 1,
+        "why": "Less water evaporates when it is cooler."
+      },
+      {
+        "text": "A public tap is leaking steadily. What should you do?",
+        "options": [
+          "Report it",
+          "Leave it, it is only drops",
+          "Put a bucket under it and walk away"
+        ],
+        "answer": 0,
+        "why": "Drops add up to many litres, and someone has to know to fix it."
+      },
+      {
+        "text": "What can RO purifier reject water be used for?",
+        "options": [
+          "Drinking",
+          "Mopping the floor",
+          "Nothing, it must be drained"
+        ],
+        "answer": 1,
+        "why": "It is fine for cleaning, though not for drinking."
+      },
+      {
+        "text": "Why should plastic and leftovers stay out of drains?",
+        "options": [
+          "They block them and cause flooding",
+          "They make the water flow faster",
+          "Drains clean them automatically"
+        ],
+        "answer": 0,
+        "why": "Blocked drains are a main cause of waterlogging."
+      },
+      {
+        "text": "What does rainwater harvesting do?",
+        "options": [
+          "Cleans sewage",
+          "Stores or soaks in rain for later use",
+          "Stops it from raining"
+        ],
+        "answer": 1,
+        "why": "Collected rain can be used directly or recharge groundwater."
+      }
+    ]
+  },
+  {
+    "id": "emergency",
+    "title": "In an emergency",
+    "summary": "What to do in the first few minutes.",
+    "points": [
+      "Call 112 and say clearly where you are and what has happened.",
+      "Do not move a badly injured person unless they are in more danger where they are.",
+      "Press firmly on a bleeding wound with a clean cloth.",
+      "Cool a burn under running water for about 20 minutes.",
+      "In a fire, get out, stay low under smoke and do not use the lift.",
+      "The law protects people who help road accident victims in good faith."
+    ],
+    "questions": [
+      {
+        "text": "What should you say first on an emergency call?",
+        "options": [
+          "Your full life story",
+          "Where you are and what has happened",
+          "Only your name"
+        ],
+        "answer": 1,
+        "why": "Help cannot be sent without the place and the problem."
+      },
+      {
+        "text": "A wound is bleeding heavily. What helps while you wait?",
+        "options": [
+          "Firm pressure with a clean cloth",
+          "Washing it for ten minutes",
+          "Applying turmeric"
+        ],
+        "answer": 0,
+        "why": "Pressure slows the bleeding."
+      },
+      {
+        "text": "What should you put on a fresh burn?",
+        "options": [
+          "Toothpaste",
+          "Ice directly on the skin",
+          "Cool running water"
+        ],
+        "answer": 2,
+        "why": "Running water removes heat without damaging the skin further."
+      },
+      {
+        "text": "There is smoke in the stairwell of your building. How do you move?",
+        "options": [
+          "Upright and fast",
+          "Low, under the smoke",
+          "By lift"
+        ],
+        "answer": 1,
+        "why": "Smoke rises; the air near the floor is clearer."
+      },
+      {
+        "text": "Someone touching a live wire cannot let go. What first?",
+        "options": [
+          "Pull them away by the hand",
+          "Pour water on them",
+          "Switch off the power"
+        ],
+        "answer": 2,
+        "why": "Touching them while the current flows can electrocute you too."
+      }
     ]
   }
 ]
